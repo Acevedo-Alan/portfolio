@@ -32,6 +32,7 @@ js/
     media/           tracks.js (synth data) + chiptune.js (Web Audio synth) + filePlayer.js (audio files)
                      + playback.js (picks the engine) + output.js (shared volume/analyser)
                      + library.js (file tracks) + visualizers.js (registry) + ui.js
+                     + scratch.js / scratchCore.js (DJ scratch, AudioWorklet) + platter.js (the disc)
     displayProps.js  wallpaper + color theme dialog
   ui/                reusable widgets (tabs)
 sounds/              Windows XP sound effects (mp3)
@@ -40,7 +41,7 @@ imgs/xp-icons/       31 Windows XP icons (96px, transparent), one per app and UI
 imgs/xp-tiles/       the 16 XP user-account pictures (128px), used for the Start menu portrait,
                      the welcome screen and the Display Properties "Account" tab
 music/               (optional) real audio for the player, listed in js/apps/media/library.js
-resume/              (optional) put Alan-Acevedo-CV.pdf here; the "Burn Resume" wizard downloads it
+resume/              Alan-Acevedo-CV.pdf: shown by the CV desktop app and downloaded by the "Burn Resume" wizard
 ```
 
 ## Résumé download
@@ -84,6 +85,14 @@ The player plays its built-in chiptune tracks, and also real audio files:
   served to every visitor of the deployed site.
 - Visitors can also use **Open file…** to play a file from their own computer. It plays locally;
   nothing is uploaded or hosted.
+
+## DJ scratch
+
+The disc button in the player's sidebar opens a turntable: grab the XP "Audio CD" and turn it, and whatever
+is playing (the synth or a file) goes forward or backward under your hand, at the speed you turn it; hold it
+still and it goes silent; let go and the live music fades back. Arrow keys left/right do it at ±2× while held.
+It scratches the last 4 seconds, recorded by an AudioWorklet (`scratchCore.js`, unit-tested in `tests/`) only
+while the deck is open. The worklet is loaded from a Blob, so no extra file is served.
 
 ## Welcome screen
 

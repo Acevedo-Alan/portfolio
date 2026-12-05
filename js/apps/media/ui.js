@@ -20,6 +20,8 @@ import { availableFileTracks } from './library.js';
 import { TRACKS } from './tracks.js';
 import { VISUALIZERS } from './visualizers.js';
 import { createBeatDetector } from './beat.js';
+import { Scratch } from './scratch.js';
+import { createPlatter } from './platter.js';
 import { EQ_FREQS, EQ_PRESETS } from './output.js';
 import { TASKBAR_H } from '../../core/viewport.js';
 
@@ -101,7 +103,9 @@ export function mount() {
   };
   let kaoss = storage.get(KAOSS_KEY) === '1';
   let fxOpen = false;
+  let djOpen = false;
   const beats = createBeatDetector();
+  const scratch = new Scratch(player.fx);
   let miniSaved = null;
   let playTicket = 0;                                  // the newest play request wins when clicks overlap
 
@@ -114,6 +118,7 @@ export function mount() {
           <button type="button" class="mp-mini" data-act="skin" data-i18n-label="mp-skin">${ICONS.skin}</button>
           <button type="button" class="mp-mini" data-act="fx" aria-pressed="false" data-i18n-label="mp-fx">${ICONS.fx}</button>
           <button type="button" class="mp-mini" data-act="kaoss" aria-pressed="${kaoss}" data-i18n-label="mp-kaoss">${ICONS.kaoss}</button>
+          <button type="button" class="mp-mini" data-act="dj" aria-pressed="false" data-i18n-label="mp-dj"><img src="imgs/xp-icons/audio-cd.png" alt="" draggable="false"></button>
           <button type="button" class="mp-mini" data-act="mini" aria-pressed="false" data-i18n-label="mp-mini">${ICONS.mini}</button>
           <button type="button" class="mp-mini" data-act="full" aria-pressed="false" data-i18n-label="mp-full">${ICONS.full}</button>
         </div>
@@ -169,6 +174,16 @@ export function mount() {
             <label class="mp-row"><span data-i18n="mp-cutoff"></span><input type="range" id="mp-cutoff" min="0" max="100"></label>
             <button type="button" class="mp-open mp-reset" data-act="fx-reset" data-i18n="mp-reset"></button>
           </fieldset>
+        </div>
+        <div class="mp-dj" hidden>
+          <div class="mp-platter" role="slider" tabindex="0" data-i18n-label="mp-platter" aria-valuemin="-8" aria-valuemax="8" aria-valuenow="0" aria-valuetext="">
+            <img src="imgs/xp-icons/audio-cd.png" alt="" draggable="false">
+          </div>
+          <div class="mp-dj-side">
+            <p class="mp-dj-hint" data-i18n="mp-dj-hint"></p>
+            <output class="mp-dj-rate" id="mp-dj-rate" aria-live="off">1.00×</output>
+            <div class="mp-dj-strip" aria-hidden="true"><i></i><b></b></div>
+          </div>
         </div>
         <div class="mp-tracks">
           <div class="mp-list-head" aria-hidden="true"><span data-i18n="mp-col-n"></span><span data-i18n="mp-col-title"></span><span data-i18n="mp-col-bpm"></span></div>
@@ -282,6 +297,7 @@ export function mount() {
     const beat = beats.update(freq, dt);
     mp.style.setProperty('--mp-beat', CALM.matches ? '0' : beat.pulse.toFixed(3));      // the screen glow and the play orb pulse with the beat
     if (kaoss && pointer.down) kaossTouch(now);
+    if (djOpen) platter.tick(dt, player.playing, fx.rate / 100);
     if (size.w) {
       renderer.draw(g, size.w, size.h, { freq, wave, palette, pointer, dt, time: (now - started) / 1000, ...beat });
       if (kaoss && pointer.down) paintCrosshair();
@@ -300,6 +316,7 @@ export function mount() {
   }
 
   function stopLoop() {
+    platter.release();                           // never leave the live music muted by a record nobody is holding any more
     cancelAnimationFrame(frameId);
     frameId = null;
     beats.reset();
@@ -416,6 +433,7 @@ export function mount() {
   async function playIndex(i) {
     index = (i + tracks.length) % tracks.length;
     const ticket = ++playTicket;
+    if (player.track !== tracks[index]) scratch.clear();      // the recording belongs to the previous track
     try {
       await player.play(tracks[index]);
     } catch (e) {
@@ -464,6 +482,7 @@ export function mount() {
       if (!frameId) paintIdle();
     },
     fx: () => setFxOpen(!fxOpen),
+    dj: () => setDjOpen(!djOpen),
     kaoss: () => {
       kaoss = !kaoss;
       storage.set(KAOSS_KEY, kaoss ? '1' : '0');
@@ -576,11 +595,48 @@ export function mount() {
   showFxPage(0);
 
   function setFxOpen(open) {
+    if (open && djOpen) setDjOpen(false);
     fxOpen = open;
     if (open) { showFxPage(fxPage); syncPreset(); }                // refresh the page title (the language may have changed)
     mp.classList.toggle('fx-open', open);
     $('.mp-fx', root).hidden = !open;
     $('[data-act="fx"]', root).setAttribute('aria-pressed', String(open));
+  }
+
+  // ---------- DJ scratch deck: grab the disc and turn it; the music plays forward or backward under your hand ----------
+
+  const dj = $('.mp-dj', root);
+  const platterEl = $('.mp-platter', root);
+  const djRate = $('#mp-dj-rate', root);
+  const djStrip = $('.mp-dj-strip', root);
+  const platter = createPlatter(platterEl, {
+    scratch,
+    calm: CALM,
+    canScratch: () => player.playing,
+    onDenied: () => showBadge(t(player.playing ? 'mp-dj-wait' : 'mp-dj-play'), 2600),
+    onRate: (rate) => {
+      djRate.textContent = (rate === null ? 1 : rate).toFixed(2) + '×';
+      platterEl.setAttribute('aria-valuenow', rate === null ? '0' : rate.toFixed(2));
+    },
+  });
+  scratch.onState = ({ filled, age }) => {            // how much of the last seconds is ready, and where the needle is in it
+    djStrip.style.setProperty('--dj-fill', (filled * 100).toFixed(1) + '%');
+    djStrip.style.setProperty('--dj-pos', age < 0 ? '100%' : ((1 - age) * 100).toFixed(1) + '%');
+    djStrip.classList.toggle('held', age >= 0);
+  };
+
+  async function setDjOpen(open) {
+    if (open && fxOpen) setFxOpen(false);
+    djOpen = open;
+    mp.classList.toggle('dj-open', open);
+    dj.hidden = !open;
+    $('[data-act="dj"]', root).setAttribute('aria-pressed', String(open));
+    if (open) {
+      if (!await scratch.enable() && djOpen) { setDjOpen(false); showBadge(t('mp-dj-unsupported'), ERROR_BADGE_MS); }
+    } else {
+      platter.release();
+      scratch.disable();
+    }
   }
 
   speed.addEventListener('input', () => { fx.rate = Number(speed.value); applyFx(); paintFx(); saveFx(); });
@@ -817,7 +873,7 @@ export function mount() {
   player.setMaster(effective());
   bus.on('volume:changed', ({ effective: scale }) => player.setMaster(scale));   // the tray's volume drives the Web Audio master gain
   bus.on('lang:changed', sync);
-  bus.on('window:closed', ({ id }) => { if (id === 'music') { actions.stop(); exitMini(); if (fsElement() === stage) actions.full(); } });
+  bus.on('window:closed', ({ id }) => { if (id === 'music') { actions.stop(); if (djOpen) setDjOpen(false); exitMini(); if (fsElement() === stage) actions.full(); } });
   bus.on('power:down', () => actions.stop());                                      // Log Off / Turn Off silence the player
 
   readPalette();

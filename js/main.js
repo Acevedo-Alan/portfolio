@@ -63,6 +63,7 @@ const LAZY = {
   bugsweeper: () => import('./apps/minesweeper/ui.js'),
   solitaire: () => import('./apps/solitaire/ui.js'),
   music: () => import('./apps/media/ui.js'),
+  cv: () => import('./apps/cv.js'),
   doom: () => import('./apps/doom/ui.js'),
   chess: () => import('./apps/chess/ui.js'),
 };

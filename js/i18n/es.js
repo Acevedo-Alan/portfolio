@@ -7,6 +7,17 @@ export default {
   "meta-location-label": "ubicación",
   "role": "Full Stack Developer — Java/Spring · React",
   "bio": "Estudiante avanzado de Técnico en Desarrollo de Software (3.º año, IES Santa Fe). Desarrollo aplicaciones full stack cubriendo frontend, backend y bases de datos — desde un sistema de certificaciones digitales para el Poder Judicial de Santa Fe hasta <strong>HEXA</strong>, una PWA multijugador en tiempo real diseñada y construida en solitario.",
+  "pijamax-title": "Desarrollador Full Stack (Freelance)",
+  "pijamax-tag": "actualidad",
+  "pijamax-org": "Pijama Party Santa Fe · Oct 2026 – actualidad",
+  "pijamax-bullets": [
+    "Tienda online a medida que reemplaza su tienda en Treinta. Proyecto individual: relevamiento, diseño, desarrollo, testing y despliegue.",
+    "Diseño de la compra <strong>mobile-first</strong> (búsqueda, filtros, variantes con stock en vivo, checkout de 3 pasos con MercadoPago) y panel de administración responsive.",
+    "Frontend con React 19, TypeScript, Tailwind CSS 4 y Radix UI, con accesibilidad y rendimiento auditados con Lighthouse; despliegue con Docker Compose y Caddy.",
+    "Backend en Java 21 y Spring Boot: <strong>monolito modular hexagonal</strong> (14 módulos) con límites verificados en el build.",
+    "Pagos y stock <strong>idempotentes</strong> (webhooks deduplicados, reservas de stock, outbox transaccional) para evitar cobros dobles y sobreventa.",
+    "Row-Level Security en PostgreSQL, 2FA para el administrador, rate limiting y CSP/HSTS; tests con Testcontainers, Playwright y k6."
+  ],
   "rdam-title": "Sistema de Gestión y Emisión de Certificados Digitales",
   "rdam-tag": "finalista campus 2026",
   "rdam-bullets": [
@@ -35,10 +46,32 @@ export default {
     "Pipeline de fotos offline-first (cola en <strong>IndexedDB</strong> + UI optimista) resiliente a conexiones inestables.",
     "Sistema de diseño visual propio (retro 'System 6', SVG a mano, tipografía bitmap) sin dependencias de UI."
   ],
+  "pijama-desc": "Tienda online a medida para una marca de pijamas, que reemplaza su tienda en Treinta. Proyecto individual: relevamiento, diseño, desarrollo, testing y despliegue.",
+  "pijama-bullets": [
+    "Experiencia de compra <strong>mobile-first</strong> (búsqueda, filtros, variantes con stock en vivo y checkout de 3 pasos con MercadoPago) y panel de administración responsive para gestionar productos, stock, pedidos y cupones desde el celular.",
+    "Backend en Java 21 y Spring Boot como <strong>monolito modular con arquitectura hexagonal</strong> (14 módulos), con límites verificados en el build.",
+    "Pagos y stock <strong>idempotentes</strong>: webhooks de MercadoPago deduplicados, reservas de stock y outbox transaccional para evitar cobros dobles y sobreventa.",
+    "Datos de clientes protegidos con <strong>Row-Level Security</strong> en PostgreSQL, 2FA para el administrador, rate limiting y cabeceras CSP/HSTS.",
+    "Tests de integración con Testcontainers, E2E con Playwright (pago rechazado, webhook repetido, última unidad) y pruebas de carga con k6; despliegue con Docker Compose y Caddy (HTTPS automático)."
+  ],
+  "rdam-desc": "Sistema de certificados digitales para el Poder Judicial de Santa Fe. Plataforma elegida entre los 8 finalistas del Campus 2026 (i2T Software Factory), con defensa técnica y demo ante el cliente.",
+  "rdam-bullets": [
+    "API REST en Java 17 y Spring Boot 3 con arquitectura en capas y autenticación <strong>JWT + 2FA por email</strong> con Spring Security 6.",
+    "Ciclo de vida de las solicitudes modelado como <strong>máquina de estados</strong> (pendiente, en revisión, aprobada, pagada, emitida).",
+    "<strong>Row-Level Security</strong> en PostgreSQL para aislar los datos por rol y circunscripción judicial.",
+    "Frontend en React 18 con vistas por rol y todo el stack containerizado con Docker Compose."
+  ],
+  "domus-desc": "App mobile de gestión de salud familiar: historial médico, vacunas y recordatorios. Proyecto en equipo de 3 desarrolladores (IES Santa Fe, 2025–2026).",
+  "domus-bullets": [
+    "App en <strong>React Native (Expo)</strong> con backend Node.js/Express.",
+    "Migración de la base de datos de MySQL a <strong>PostgreSQL (Supabase)</strong>, unificando el esquema y reescribiendo todas las consultas.",
+    "Prevención de vulnerabilidades <strong>IDOR</strong> con una verificación centralizada de que cada recurso pertenece al grupo del usuario.",
+    "Sistema visual propio con todos los contrastes de texto en nivel <strong>WCAG AA</strong>; publicaciones automatizadas con EAS Build/Update y GitHub Actions."
+  ],
   "lana-desc": "E-commerce SPA en JavaScript vanilla con estética Frutiger Aero (glassmorphism, gradientes aqua). Carruseles, búsqueda en tiempo real, tilt 3D en las cards y detector de marca de tarjeta de crédito.",
   "edu-degree": "Técnico Superior en Desarrollo de Software",
-  "edu-year": "Inicio 2024",
-  "edu-status": "en curso · 3.º año",
+  "edu-year": "2024 – 2026",
+  "edu-status": "graduado · 2026",
   "skip-link": "Saltar al escritorio",
   "addr-label": "Dirección",
   "app-terminal": "Símbolo del sistema",
@@ -47,6 +80,11 @@ export default {
   "taskbar-label": "Barra de tareas",
   "ql-label": "Inicio rápido",
   "cv-download": "Descargar CV (PDF)",
+  "box-cv": "CV.pdf",
+  "tip-cv": "Mi currículum: leelo acá o descargalo en PDF.",
+  "cv-prev": "Página anterior", "cv-next": "Página siguiente", "cv-zoom-out": "Alejar", "cv-zoom-in": "Acercar", "cv-fit": "Ajustar", "cv-page": "Página",
+  "cv-open-tab": "Abrir en otra pestaña",
+  "cv-fallback": "Tu navegador no puede mostrar el PDF acá. Usá Descargar CV o Abrir en otra pestaña.",
   "ql-desktop": "Mostrar escritorio",
   "ql-projects": "Proyectos",
   "ql-player": "Reproductor",
@@ -105,7 +143,7 @@ export default {
   "tip-stack": "El stack completo, estilo Administrador de dispositivos. Si se lo explicás a un pato de goma y no se queja, está bien.",
   "tip-experiencia": "Tres proyectos reales. El de RDAM fue finalista en <strong>Campus 2026</strong>.",
   "tip-proyectos": "<strong>HEXA</strong> es la joya: tiempo real con Server-Sent Events, sin WebSockets. Hacé clic en una carpeta para filtrar; Atrás y Adelante funcionan.",
-  "tip-educacion": "Técnico Superior en Desarrollo de Software, 3.º año en el IES Santa Fe. Todavía compilando.",
+  "tip-educacion": "Técnico Superior en Desarrollo de Software, graduado en el IES Santa Fe (2026). Compilación exitosa.",
   "tip-contacto": "¿Te gustó lo que viste? Un mail a Alan es la mejor forma de seguir la charla.",
   "tip-terminal": "Probá <strong>help</strong>, <strong>skills</strong> o <strong>contact</strong>. Y no escribas <strong>sudo</strong>… bueno, escribilo.",
   "mascot-idle": [
@@ -130,7 +168,7 @@ export default {
   "ed-col-inst": "Institución",
   "ed-col-status": "Estado",
   "ed-col-type": "Tipo",
-  "ed-r1-status": "En curso (3.º año)",
+  "ed-r1-status": "Graduado (2026)",
   "ed-r1-type": "Carrera Terciaria",
   "ed-r2-name": "Certificación de Inglés B1",
   "ed-r2-status": "Completado",
@@ -283,6 +321,12 @@ export default {
   "mp-full-exit": "Salir de pantalla completa",
   "mp-mini": "Mini reproductor",
   "mp-kaoss-hint": "Kaoss: arrastrá en la pantalla — X filtro, Y tono",
+  "mp-dj": "Scratch de DJ (girá el disco)",
+  "mp-platter": "Disco: arrastralo para hacer scratch, o usá las flechas izquierda y derecha",
+  "mp-dj-hint": "Agarrá el disco y girá: hacia la derecha suena hacia adelante, hacia la izquierda al revés. Quieto, calla.",
+  "mp-dj-play": "Poné una pista primero para hacer scratch",
+  "mp-dj-wait": "Esperá un instante: el disco todavía está grabando",
+  "mp-dj-unsupported": "Este navegador no soporta el scratch (AudioWorklet)",
   "mp-speed-title": "Velocidad y tono",
   "mp-speed": "Velocidad",
   "mp-keep": "Mantener el tono al cambiar la velocidad",
@@ -415,6 +459,7 @@ export default {
   "doom-loading": "Cargando el emulador…",
   "doom-missing": "Doom todavía no está instalado en este sitio.",
   "doom-error": "No se pudo iniciar el emulador. Revisá tu conexión y probá de nuevo.",
+  "doom-keys-touch": "Usá los botones en pantalla: flechas para moverte, FIRE para disparar, USE para abrir puertas y RUN para correr. Ponelo en pantalla completa y en horizontal.",
   "doom-keys": "Flechas: moverse · Ctrl: disparar · Espacio: abrir puertas · Shift: correr",
   "doom-full": "Pantalla completa",
   "box-chess": "Ajedrez",
@@ -550,5 +595,5 @@ export default {
   "offer-terminal-btn": "Abrir contacto",
   "offer-browsing": "Parece que estás recorriendo todo. ¿Querés llevarte el CV?",
   "offer-browsing-btn": "Grabar CV",
-  "readme-text": "readme.txt\r\n==========\r\n\r\nHola, soy Alan.\r\n\r\nEste portfolio es un escritorio de Windows XP hecho a mano: HTML, CSS y JavaScript sin frameworks ni build. Cada sección es una ventana. Las apps (Stack, Proyectos, Terminal, el reproductor, los juegos) son módulos independientes que se registran en un solo archivo.\r\n\r\nCosas para probar:\r\n - Clic derecho sobre el escritorio: reordenar íconos y propiedades de pantalla.\r\n - La terminal: escribí help.\r\n - Alt+W cambia de ventana; Esc cierra la de adelante.\r\n - Menú Inicio > Apagar equipo.\r\n - Hay un huevo de Pascua. Pista: los años 80.\r\n\r\nLas imágenes, íconos y sonidos de XP son de Microsoft; los uso con cariño en un proyecto personal sin fines de lucro.\r\n\r\nSi te sirvió algo de esto, escribime. Estoy buscando mi próximo equipo.\r\n\r\n- Alan\r\n"
+  "readme-text": "============================================================\r\n README.TXT — Alan Acevedo | Portfolio OS\r\n============================================================\r\n\r\nHola, soy Alan (Desarrollador Full Stack).\r\n\r\nEste portfolio es un escritorio de Windows XP hecho a mano\r\nen HTML, CSS y JavaScript puro, sin frameworks ni build.\r\nCada sección es una ventana y cada app (Stack, Proyectos,\r\nTerminal, Reproductor, juegos) es un módulo independiente\r\nregistrado en un solo archivo.\r\n\r\n------------------------------------------------------------\r\nSI TENÉS POCO TIEMPO\r\n------------------------------------------------------------\r\n- CV.pdf .......... Mi currículum listo para descargar.\r\n- Proyectos ....... Pijama Party, HEXA, RDAM y DOMUS+.\r\n- Sobre mí ........ Perfil, stack y experiencia.\r\n\r\n------------------------------------------------------------\r\nCOSAS PARA PROBAR\r\n------------------------------------------------------------\r\n- Clic derecho en el escritorio: ordenar íconos y pantalla.\r\n- Símbolo del sistema: escribí \"help\".\r\n- Reproductor: probá los visualizadores de audio.\r\n- Atajos: Alt+W cambia de ventana | Esc cierra la activa.\r\n- Menú Inicio > Apagar equipo.\r\n- Hay un huevo de Pascua. Pista: los años 80.\r\n\r\n------------------------------------------------------------\r\nCONTACTO\r\n------------------------------------------------------------\r\nEstoy buscando mi próximo equipo. Si te gustó cómo está\r\narmado, escribime:\r\n\r\n  Email    : acevedo.j.alan@gmail.com\r\n  GitHub   : github.com/Acevedo-Alan\r\n  LinkedIn : linkedin.com/in/acevedo-alan\r\n\r\n------------------------------------------------------------\r\nNota: Las imágenes, íconos y sonidos de Windows XP son\r\npropiedad de Microsoft. Se usan con cariño en un proyecto\r\npersonal sin fines de lucro.\r\n"
 };

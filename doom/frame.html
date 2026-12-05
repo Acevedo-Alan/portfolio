@@ -14,16 +14,39 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
   #game { position: fixed; inset: 0; }
+  /* Touch controls (phones and tablets only): they press the same keys the keyboard would. */
+  #pad { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; font: 700 12px/1 Arial, sans-serif; }
+  .touch #pad { display: block; }
+  #pad button { position: absolute; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,.55); border-radius: 50%;
+    background: rgba(20,20,20,.45); color: #fff; padding: 0; cursor: pointer; }
+  #pad button.on { background: rgba(199,40,26,.75); }
+  #pad .d { width: 54px; height: 54px; font-size: 22px; left: calc(10px + var(--x) * 54px); bottom: calc(10px + var(--y) * 54px); }
+  #pad .a { width: 62px; height: 62px; right: calc(10px + var(--x) * 66px); bottom: calc(10px + var(--y) * 66px); }
+  #pad .s { width: 46px; height: 28px; border-radius: 14px; top: 8px; font-size: 11px; }
 </style>
 <!-- Pinned, so an upstream release can never change what the site runs. -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/js-dos.css">
 </head>
 <body>
 <div id="game"></div>
+<div id="pad" aria-label="Touch controls">
+  <button class="d" style="--x:1;--y:2" data-k="265" aria-label="Forward">▲</button>
+  <button class="d" style="--x:0;--y:1" data-k="263" aria-label="Turn left">◀</button>
+  <button class="d" style="--x:2;--y:1" data-k="262" aria-label="Turn right">▶</button>
+  <button class="d" style="--x:1;--y:0" data-k="264" aria-label="Back">▼</button>
+  <button class="a" style="--x:0;--y:1" data-k="341" aria-label="Fire">FIRE</button>
+  <button class="a" style="--x:1;--y:0" data-k="32" aria-label="Use / open">USE</button>
+  <button class="a" style="--x:1;--y:1.9" data-k="340" data-hold="1" aria-label="Run">RUN</button>
+  <button class="s" style="left:8px" data-k="256" aria-label="Menu">ESC</button>
+  <button class="s" style="left:60px" data-k="257" aria-label="Enter">ENTER</button>
+  <button class="s" style="left:112px" data-k="89" aria-label="Yes">Y</button>
+</div>
 <script>
   const CDN = 'https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/';
   const tell = (type) => parent.postMessage({ type }, location.origin);
   let game = null;
+  let ci = null;            // js-dos command interface, once the emulator is up
 
   function boot() {
     try {
@@ -35,6 +58,7 @@
         kiosk: true,            // just the game: no js-dos sidebar or cloud features
         noCloud: true,
         theme: 'dark',
+        onEvent: (event, arg) => { if (event === 'ci-ready') ci = arg; },
       });
       window.focus();
       tell('doom-ready');
@@ -56,6 +80,26 @@
       if (document.fullscreenElement) navigator.keyboard.lock(['Escape']); else navigator.keyboard.unlock();
     } catch (e) { /* not supported: holding Esc still leaves full screen */ }
   });
+
+  // Touch controls: each button holds its key while a finger is on it (several fingers at once work).
+  // RUN (data-hold) toggles instead, since a thumb is usually busy steering.
+  if (matchMedia('(pointer: coarse)').matches) {
+    document.documentElement.classList.add('touch');
+    const key = (code, down) => { if (ci) ci.sendKeyEvent(code, down); };
+    document.querySelectorAll('#pad button').forEach((btn) => {
+      const code = Number(btn.dataset.k);
+      if (btn.dataset.hold) {
+        let on = false;
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); on = !on; btn.classList.toggle('on', on); key(code, on); });
+        return;
+      }
+      const release = (e) => { e.preventDefault(); if (btn.classList.contains('on')) { btn.classList.remove('on'); key(code, false); } };
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); btn.classList.add('on'); key(code, true); });
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+  }
 
   // Clicking the game keeps the keyboard on it.
   document.addEventListener('pointerdown', () => window.focus());

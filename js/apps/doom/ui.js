@@ -50,7 +50,7 @@ export function mount() {
         <p class="doom-title">DOOM</p>
         <p class="doom-note" id="doom-note" role="status"></p>
         <button type="button" class="btn-xp" id="doom-go" data-i18n="doom-start"></button>
-        <p class="doom-keys" data-i18n="doom-keys"></p>
+        <p class="doom-keys" data-i18n="${matchMedia('(pointer: coarse)').matches ? 'doom-keys-touch' : 'doom-keys'}"></p>
       </div>
     </div>`;
   translate(root);

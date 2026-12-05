@@ -27,6 +27,7 @@ export const APPS = [
   { id: 'proyectos',   icon: 'my-documents',  title: 'box-proyectos',   w: 780, h: 560, nav: true, group: 'portfolio' },
   { id: 'educacion',   icon: 'certificate',     title: 'box-educacion',   w: 640, h: 230, group: 'portfolio' },
   { id: 'contacto',    icon: 'email',    title: 'box-contacto',    w: 540, h: 300, group: 'portfolio' },
+  { id: 'cv',          icon: 'generic-document', title: 'box-cv',          w: 680, h: 600, noAddr: true, aliases: ['resume', 'curriculum'], group: 'portfolio' },
   { id: 'mail',        icon: 'email',    title: 'box-mail',        w: 560, h: 460, noAddr: true, desktop: false, aliases: ['outlook', 'correo'], group: 'tools' },
   { id: 'terminal',    icon: 'command-prompt',    title: 'app-terminal',    w: 600, h: 380, noAddr: true, group: 'tools' },
   { id: 'bugsweeper',  icon: 'minesweeper',     title: 'box-bugsweeper',  w: 330, h: 520, chrome: 'fixed', noAddr: true, group: 'extras' },

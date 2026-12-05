@@ -9,7 +9,7 @@ import * as windows from '../shell/windowManager.js';
 import { play } from '../audio/sounds.js';
 
 const ROOT = 'C:\\Portfolio\\proyectos';
-const FOLDER_NAMES = { hexa: 'HEXA', lana: 'Lana-y-Lino' };   // 'all' is the root folder
+const FOLDER_NAMES = { hexa: 'HEXA', pijama: 'Pijama-Party', rdam: 'RDAM', domus: 'DOMUS+', lana: 'Lana-y-Lino' };   // 'all' is the root folder
 
 export function mount() {
   const win = $('#win-proyectos');

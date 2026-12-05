@@ -92,8 +92,10 @@ export async function run({ force = false } = {}) {
 
     adminButton.addEventListener('click', () => {
       form.hidden = false;
+      input.value = PASSWORD;                                 // prefilled: one click on the arrow signs in
       adminButton.setAttribute('aria-expanded', 'true');
       input.focus();
+      input.select();
     }, options);
 
     form.addEventListener('submit', (e) => {

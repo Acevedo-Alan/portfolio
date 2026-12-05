@@ -82,7 +82,7 @@ export class Chiptune {
   #begin(track) {
     if (this.#session) this.#session.disconnect();
     this.#session = this.#ctx.createGain();
-    this.#session.connect(this.#out.master);
+    this.#session.connect(this.#out.source);
     this.#track = track;
     this.#step = 0;
     this.#nextTime = this.#ctx.currentTime + 0.05;

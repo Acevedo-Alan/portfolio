@@ -39,15 +39,17 @@ const GRID_KEY = 'portfolio-icons-grid';       // '0' = Align to Grid off (defau
 const ORDER_KEY = 'portfolio-icons-order';     // the line-up while Auto Arrange is on
 const BIN_ID = 'papelera';
 
-// Default layout for icons without a saved cell: column 0 is the portfolio, column 1 the apps and
-// games, and the Recycle Bin sits in the bottom-right corner like the classic desktop.
+// Default layout for icons without a saved cell: column 0 is the portfolio, column 1 the apps, the
+// games get the right-most column, and the Recycle Bin sits in the bottom-right corner like the classic desktop.
 const DEFAULT_COLUMNS = [
-  ['whoami', 'experiencia', 'proyectos', 'stack', 'educacion', 'contacto', 'readme'],
-  ['music', 'terminal', 'bugsweeper', 'solitaire', 'chess', 'doom'],
+  ['whoami', 'experiencia', 'proyectos', 'stack', 'educacion', 'contacto', 'cv', 'readme'],
+  ['music', 'terminal'],
 ];
+const GAMES = ['bugsweeper', 'solitaire', 'chess', 'doom'];   // the last column, on the right edge
 
 function defaultCell(id, g) {
   if (id === BIN_ID) return { col: g.cols - 1, row: g.rows - 1 };
+  if (GAMES.includes(id)) return { col: g.cols - 1, row: GAMES.indexOf(id) };
   const col = DEFAULT_COLUMNS.findIndex((ids) => ids.includes(id));
   return col < 0 ? null : { col, row: DEFAULT_COLUMNS[col].indexOf(id) };
 }

@@ -69,6 +69,7 @@
 <link rel="stylesheet" href="css/apps/recycle.css">
 <link rel="stylesheet" href="css/apps/display.css">
 <link rel="stylesheet" href="css/apps/notepad.css">
+<link rel="stylesheet" href="css/apps/cv.css">
 <link rel="stylesheet" href="css/apps/solitaire.css">
 <link rel="stylesheet" href="css/apps/doom.css">
 <link rel="stylesheet" href="css/apps/chess.css">
@@ -340,6 +341,25 @@
       <h2 class="sr-only">experiencia</h2>
       <p class="exp-caption" data-i18n="box-experiencia-subtitle"></p>
       <ul class="exp-list" data-view="details">
+      <li class="exp-row" data-folder="Pijama-Party">
+        <h3 class="exp-h">
+          <button type="button" class="exp-toggle" id="exp-b-pijama" aria-expanded="false" aria-controls="exp-p-pijama">
+            <span class="exp-pm" aria-hidden="true"></span>
+            <img class="exp-ico" src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false">
+            <span class="exp-name"><span class="exp-title">Pijama Party — <span data-i18n="pijamax-title"></span></span><span class="exp-sub"><span data-i18n="pijamax-org"></span></span></span>
+            <span class="exp-tag" data-i18n="pijamax-tag"></span>
+          </button>
+        </h3>
+        <div class="exp-panel" id="exp-p-pijama" role="region" aria-labelledby="exp-b-pijama" hidden>
+          <dl class="exp-fields">
+            <dt data-i18n="exp-org"></dt>
+            <dd><div class="exp-field"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span><span data-i18n="pijamax-org"></span></span></div></dd>
+            <dt data-i18n="exp-tech"></dt>
+            <dd><div class="exp-field"><img src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false"><span>Java 21, Spring Boot, PostgreSQL, Flyway, React 19, TypeScript, Tailwind CSS 4, Radix UI, MercadoPago, Docker, Caddy, Playwright</span></div></dd>
+          </dl>
+          <ul class="exp-bullets" data-i18n-list="pijamax-bullets"></ul>
+        </div>
+      </li>
       <li class="exp-row" data-folder="RDAM">
         <h3 class="exp-h">
           <button type="button" class="exp-toggle" id="exp-b-rdam" aria-expanded="false" aria-controls="exp-p-rdam">
@@ -413,6 +433,9 @@
             <button type="button" class="ex-node active" data-proj="all" aria-current="true"><img src="imgs/xp-icons/folder-opened.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="box-proyectos"></span></button>
             <ul>
               <li><button type="button" class="ex-node" data-proj="hexa"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>HEXA</span></button></li>
+              <li><button type="button" class="ex-node" data-proj="pijama"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>Pijama Party</span></button></li>
+              <li><button type="button" class="ex-node" data-proj="rdam"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>RDAM</span></button></li>
+              <li><button type="button" class="ex-node" data-proj="domus"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>DOMUS+</span></button></li>
               <li><button type="button" class="ex-node" data-proj="lana"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>Lana &amp; Lino</span></button></li>
             </ul>
           </li>
@@ -435,6 +458,45 @@
           <span class="chip">Java 21</span><span class="chip">Spring Boot 4</span><span class="chip">PostgreSQL</span>
           <span class="chip">Server-Sent Events</span><span class="chip">React 19</span><span class="chip">TypeScript</span>
           <span class="chip">Vite</span><span class="chip">Tailwind CSS</span><span class="chip">IndexedDB</span><span class="chip">PWA</span>
+        </div>
+      </div>
+
+      <div class="proj-card" data-proj="pijama">
+        <div class="proj-head">
+          <h3 class="proj-name">Pijama Party — E-commerce</h3>
+          <div class="proj-links">
+            <a href="https://github.com/Acevedo-Alan/PijamaParty" target="_blank" rel="noopener">[code]</a>
+          </div>
+        </div>
+        <p class="proj-desc" data-i18n="pijama-desc"></p>
+        <ul class="proj-bullets" data-i18n-list="pijama-bullets"></ul>
+        <div class="chip-row">
+          <span class="chip">Java 21</span><span class="chip">Spring Boot</span><span class="chip">PostgreSQL</span><span class="chip">Flyway</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Tailwind CSS 4</span><span class="chip">Radix UI</span><span class="chip">MercadoPago</span><span class="chip">Docker</span><span class="chip">Caddy</span><span class="chip">Playwright</span>
+        </div>
+      </div>
+
+      <div class="proj-card" data-proj="rdam">
+        <div class="proj-head">
+          <h3 class="proj-name">RDAM — Certificados digitales</h3>
+        </div>
+        <p class="proj-desc" data-i18n="rdam-desc"></p>
+        <ul class="proj-bullets" data-i18n-list="rdam-bullets"></ul>
+        <div class="chip-row">
+          <span class="chip">Java 17</span><span class="chip">Spring Boot 3</span><span class="chip">Spring Security 6</span><span class="chip">JWT</span><span class="chip">PostgreSQL</span><span class="chip">React 18</span><span class="chip">Material UI</span><span class="chip">Tailwind CSS</span><span class="chip">TanStack Query</span><span class="chip">Docker</span><span class="chip">Nginx</span>
+        </div>
+      </div>
+
+      <div class="proj-card" data-proj="domus">
+        <div class="proj-head">
+          <h3 class="proj-name">DOMUS+ — Salud familiar</h3>
+          <div class="proj-links">
+            <a href="https://github.com/Acevedo-Alan/DOMUS-Plus" target="_blank" rel="noopener">[code]</a>
+          </div>
+        </div>
+        <p class="proj-desc" data-i18n="domus-desc"></p>
+        <ul class="proj-bullets" data-i18n-list="domus-bullets"></ul>
+        <div class="chip-row">
+          <span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">JWT</span><span class="chip">GitHub Actions</span><span class="chip">Figma</span>
         </div>
       </div>
 
@@ -474,7 +536,7 @@
             <tr class="selected">
               <td class="edu-name"><img src="imgs/xp-icons/certificate.png" alt="" width="16" height="16" draggable="false"><span data-i18n="edu-degree">Técnico Superior en Desarrollo de Software</span></td>
               <td>IES Santa Fe</td>
-              <td data-i18n="ed-r1-status">En curso (3.º año)</td>
+              <td data-i18n="ed-r1-status">Graduado (2026)</td>
               <td data-i18n="ed-r1-type">Carrera Terciaria</td>
             </tr>
             <tr>
@@ -577,6 +639,26 @@
     <div class="win-body np-body">
       <div class="np-menu" aria-hidden="true"><span data-i18n="np-file">Archivo</span><span data-i18n="np-edit">Edición</span><span data-i18n="np-format">Formato</span><span data-i18n="np-view">Ver</span><span data-i18n="np-help">Ayuda</span></div>
       <textarea id="np-text" class="np-text" spellcheck="false" data-i18n-label="app-readme" aria-label="readme.txt"></textarea>
+    </div>
+  </section>
+  <section id="win-cv">
+    <div class="win-body cv-body">
+      <div class="cv-bar" role="toolbar">
+        <a class="cv-tb" href="resume/Alan-Acevedo-CV.pdf" download data-i18n-label="cv-download"><img src="imgs/xp-icons/generic-document.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="cv-download"></span></a>
+        <a class="cv-tb" href="resume/Alan-Acevedo-CV.pdf" target="_blank" rel="noopener"><span data-i18n="cv-open-tab"></span></a>
+        <span class="cv-sep" aria-hidden="true"></span>
+        <span class="cv-viewer-tools">
+          <button type="button" class="cv-tb" data-act="prev" data-i18n-label="cv-prev" aria-label="Página anterior" disabled>◄</button>
+          <span class="cv-pager" aria-live="polite">– / –</span>
+          <button type="button" class="cv-tb" data-act="next" data-i18n-label="cv-next" aria-label="Página siguiente" disabled>►</button>
+          <span class="cv-sep" aria-hidden="true"></span>
+          <button type="button" class="cv-tb" data-act="zoom-out" data-i18n-label="cv-zoom-out" aria-label="Alejar" disabled>−</button>
+          <button type="button" class="cv-tb" data-act="zoom-in" data-i18n-label="cv-zoom-in" aria-label="Acercar" disabled>+</button>
+          <button type="button" class="cv-tb" data-act="fit" data-i18n="cv-fit">Ajustar</button>
+        </span>
+      </div>
+      <div class="cv-desk"><canvas class="cv-page"></canvas></div>
+      <p class="cv-fallback" data-i18n="cv-fallback"></p>
     </div>
   </section>
   <section id="win-solitaire"><div class="win-body sol-body"></div></section>

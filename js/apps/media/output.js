@@ -4,7 +4,8 @@
  * audio-file player) feeds, so volume, effects and the visualizers work the
  * same no matter what is playing:
  *
- *   master (volume) → 10-band EQ → low-pass filter ─┬─ dry ────────────┐
+ *   source bus → live ─┐
+ *   scratch worklet ───┴→ master (volume) → 10-band EQ → low-pass filter ─┬─ dry ────────────┐
  *                                                   ├─ echo (delay) ───┼→ analyser → speakers
  *                                                   └─ reverb (convolver)┘
  *
@@ -27,6 +28,8 @@ const FILTER_OPEN = 22000;
 export class AudioOutput {
   #ctx = null;
   #master = null;
+  #bus = null;
+  #live = null;
   #analyser = null;
   #eq = [];
   #filter = null;
@@ -37,12 +40,21 @@ export class AudioOutput {
   #pending = { eq: EQ_PRESETS.flat.slice(), reverb: 0, echo: 0, filter: FILTER_OPEN };
 
   get ctx() { this.#ensure(); return this.#ctx; }
+  /** Where the playback engines connect: the live music, which the scratch deck can mute while a record is held. */
+  get source() { this.#ensure(); return this.#bus; }
+  /** The volume stage; the scratch deck connects here so its sound gets the same volume, EQ and effects. */
   get master() { this.#ensure(); return this.#master; }
   get analyser() { this.#ensure(); return this.#analyser; }
 
   setVolume(volume) {
     this.#volume = volume;
     this.#apply();
+  }
+
+  /** Fades the live signal out (a record is held) or back in. */
+  setLive(on) {
+    this.#ensure();
+    this.#live.gain.setTargetAtTime(on ? 1 : 0, this.#ctx.currentTime, on ? 0.012 : 0.004);
   }
 
   setMaster(scale) {
@@ -99,6 +111,9 @@ export class AudioOutput {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     const ctx = this.#ctx = new AudioContextClass();
     this.#master = ctx.createGain();
+    this.#bus = ctx.createGain();
+    this.#live = ctx.createGain();
+    this.#bus.connect(this.#live).connect(this.#master);
 
     this.#eq = EQ_FREQS.map((freq, i) => {
       const band = ctx.createBiquadFilter();

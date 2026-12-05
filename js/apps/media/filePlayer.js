@@ -82,7 +82,7 @@ export class FilePlayer {
     audio.src = track.src;
     this.#applyRate(audio);
     this.#source = this.#out.ctx.createMediaElementSource(audio);
-    this.#source.connect(this.#out.master);
+    this.#source.connect(this.#out.source);
     audio.addEventListener('ended', () => this.onEnded());
     audio.addEventListener('error', () => { if (audio === this.#audio) this.onError(); });
     this.#audio = audio;
