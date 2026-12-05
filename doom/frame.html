@@ -43,14 +43,19 @@
   <button class="s" style="left:112px" data-k="89" aria-label="Yes">Y</button>
 </div>
 <script>
+// Wrapped on purpose: js-dos.js declares many top-level `var`s, and a top-level let/const here with the same name
+// (e.g. `ci`) makes the browser reject the whole js-dos script. Only boot() and tell() are exposed, for the <script> tag below.
+(() => {
   const CDN = 'https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/';
   const tell = (type, detail) => parent.postMessage({ type, detail: detail ? String(detail).slice(0, 200) : undefined }, location.origin);
   let game = null;
+  let loadError = '';       // first script error while js-dos was loading: the real reason if window.Dos never appears
+  window.addEventListener('error', (e) => { if (!loadError) loadError = `${e.message || 'error'} @${(e.filename || '').split('/').pop()}:${e.lineno || 0}`; });
   let ci = null;            // js-dos command interface, once the emulator is up
 
   function boot() {
     try {
-      if (!window.Dos) throw new Error('js-dos did not initialise');
+      if (!window.Dos) throw new Error('js-dos did not initialise' + (loadError ? ': ' + loadError : ''));
       game = window.Dos(document.getElementById('game'), {
         url: 'doom.jsdos',
         pathPrefix: CDN + 'emulators/',
@@ -103,6 +108,9 @@
 
   // Clicking the game keeps the keyboard on it.
   document.addEventListener('pointerdown', () => window.focus());
+  window.boot = boot;
+  window.tell = tell;
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/js-dos.js" onload="boot()" onerror="tell('doom-error', 'js-dos could not be downloaded')"></script>
 </body>
