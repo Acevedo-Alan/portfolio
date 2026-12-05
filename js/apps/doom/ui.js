@@ -120,7 +120,12 @@ export function mount() {
   document.addEventListener('fullscreenchange', () => { if (frame) frame.focus(); });
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
-    if (e.data.type === 'doom-error') { stop(); say('doom-error'); }
+    if (e.data.type === 'doom-error') {
+      console.warn('Doom frame error:', e.data.detail);
+      stop();
+      say('doom-error');
+      if (e.data.detail) note.textContent += ` (${e.data.detail})`;     // shown so a failure on a phone can be diagnosed
+    }
     if (e.data.type === 'doom-ready') sendVolume();
   });
 

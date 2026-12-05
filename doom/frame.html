@@ -44,7 +44,7 @@
 </div>
 <script>
   const CDN = 'https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/';
-  const tell = (type) => parent.postMessage({ type }, location.origin);
+  const tell = (type, detail) => parent.postMessage({ type, detail: detail ? String(detail).slice(0, 200) : undefined }, location.origin);
   let game = null;
   let ci = null;            // js-dos command interface, once the emulator is up
 
@@ -58,13 +58,13 @@
         kiosk: true,            // just the game: no js-dos sidebar or cloud features
         noCloud: true,
         theme: 'dark',
-        onEvent: (event, arg) => { if (event === 'ci-ready') ci = arg; },
+        onEvent: (event, arg) => { if (event === 'ci-ready') ci = arg; if (event === 'emu-error') tell('doom-error', arg); },
       });
       window.focus();
       tell('doom-ready');
     } catch (e) {
       console.error('Doom could not start', e);
-      tell('doom-error');
+      tell('doom-error', e && e.message);
     }
   }
 
@@ -104,6 +104,6 @@
   // Clicking the game keeps the keyboard on it.
   document.addEventListener('pointerdown', () => window.focus());
 </script>
-<script src="https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/js-dos.js" onload="boot()" onerror="tell('doom-error')"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-dos@8.3.20/dist/js-dos.js" onload="boot()" onerror="tell('doom-error', 'js-dos could not be downloaded')"></script>
 </body>
 </html>
