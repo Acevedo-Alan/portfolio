@@ -7,16 +7,14 @@
   padding: 16px; overflow: auto; background: var(--beige); color: #000; container: ct / inline-size;
   font: 11px/1.4 Tahoma, "Segoe UI", sans-serif; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
 }
-/* The composer stretches to the view's height (up to 640px), so a maximized window gives a bigger message box
-   instead of empty space below; the details column keeps its own height. Stacked, nothing stretches. */
+/* Both columns keep their own height: the message box starts at 150px (the visitor can drag it taller), so the
+   composer ends about where the details column does instead of reaching down to the status bar. */
 .ct-wrap {
   flex: 1 0 auto; width: 100%; max-width: 960px; display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
   gap: 12px; align-items: start;
 }
-.ct-wrap > .ct-compose { align-self: stretch; max-height: 640px; }
 @container ct (max-width: 680px) {
   .ct-wrap { flex: none; grid-template-columns: minmax(0, 1fr); }
-  .ct-wrap > .ct-compose { align-self: start; }
 }
 
 /* ----- Mensaje nuevo: an Outlook Express compose window, drawn inside the view ----- */
@@ -29,17 +27,6 @@
   background: linear-gradient(#0A5FD8, #3D8DF5 10%, #0A61E2 45%, #0453D6 85%, #0545B4); text-shadow: 1px 1px 0 #0A1F68;
 }
 .ct-cbar img { width: 16px; height: 16px; flex: none; }
-.ct-ctools { display: flex; gap: 2px; padding: 2px 4px; background: linear-gradient(#FBFBF9, #F2F0E6 60%, #ECE9D8); border-bottom: 1px solid #D6D2C2; box-shadow: 0 1px 0 #fff; }
-.ct-ctool {
-  display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; color: #000; font: inherit; cursor: var(--hand);
-  background: none; border: 1px solid transparent;
-}
-.ct-ctool img { width: 16px; height: 16px; flex: none; }
-.ct-ctool:hover:not(:disabled) { border-color: #fff #ACA899 #ACA899 #fff; background: linear-gradient(#fff, #F3F2EB); }
-.ct-ctool:active:not(:disabled) { border-color: #ACA899 #fff #fff #ACA899; background: #E3E1D6; }
-.ct-ctool:disabled { color: #ACA899; cursor: default; }
-.ct-ctool:disabled img { filter: grayscale(1); opacity: .5; }
-.ct-ctool:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
 
 .ct-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid #ACA899; box-shadow: 0 1px 0 #fff; }
 .ct-fields label { text-align: right; }
@@ -53,10 +40,10 @@
 .ct-in[aria-invalid], .ct-text[aria-invalid] { border-color: #C0160A; background: #FFF6F5; }
 .ct-in::placeholder, .ct-text::placeholder { color: #8D8A80; }
 .ct-in::selection, .ct-text::selection { background: #316AC5; color: #fff; }
-.ct-text { display: block; flex: 1 1 auto; width: auto; min-height: 170px; margin: 8px 10px 0; padding: 4px 5px; resize: vertical; font-size: 12px; line-height: 1.45; }
+.ct-text { display: block; flex: none; width: auto; height: 150px; min-height: 120px; margin: 8px 10px 0; padding: 4px 5px; resize: vertical; font-size: 12px; line-height: 1.45; }
 .ct-cfoot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 8px 10px 10px; }
 .ct-hint { flex: 1; min-width: 0; color: #C0160A; }
-.ct-send { min-width: 80px; }
+.ct-send, .ct-clear { min-width: 80px; }
 .ct-compose[aria-busy] .ct-send { cursor: progress; }
 
 /* the confirmation after handing off to the mail program: a small XP message box over the composer

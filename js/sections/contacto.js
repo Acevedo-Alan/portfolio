@@ -1,11 +1,13 @@
 /*
  * sections/contacto.js — Contacto, a view of the Explorer window (shell/explorerWindow.js):
  *
- *   Mensaje nuevo   an Outlook Express-style form (From, Reply-To, Subject, message; To is fixed).
+ *   Mensaje nuevo   an Outlook Express-style form (Name, Your email, Subject, message; To is fixed), with
+ *                   one Send button at the bottom right and a Clear button next to it.
  *                   Send validates, then goes through apps/mail.js: POST to CONTACT_ENDPOINT, or the
  *                   visitor's mail program (mailto:) when there is none or it fails. In that case a small
  *                   Win32 message box confirms, with a button to copy the message.
- *   Información     email, GitHub, LinkedIn: a link each and a Copy button ("Copiado" for a moment).
+ *   Información     email, GitHub, LinkedIn: a link each and a Copy button ("Copiado" for a moment, and
+ *                   the status bar names what was copied).
  *   Disponibilidad  static cells (index.html).
  *
  *   Frame  Detalles: who. Status: what the form is doing (ready / sending / sent / copied) |
@@ -38,8 +40,7 @@ async function copyText(text) {
 export function render(root, ctx) {
   const form = $('#ct-form', root);
   const fields = { name: $('#ct-from', root), replyTo: $('#ct-reply', root), subject: $('#ct-subject', root), message: $('#ct-text', root) };
-  const sendButtons = $$('button[type="submit"]', form);
-  const toolLabel = $('.ct-ctool span', form);
+  const sendButton = $('.ct-send', form);
   const hint = $('#ct-hint', root);
   const dialog = $('#ct-dlg', root);
   let state = 'ct-st-ready';
@@ -59,7 +60,7 @@ export function render(root, ctx) {
   $$('.ct-copy', root).forEach((button) => button.addEventListener('click', async () => {
     if (!(await copyText(button.dataset.copy))) return;
     play('menu');
-    say('ct-st-copied');
+    say(`ct-st-copied-${button.closest('.ct-item')?.dataset.kind || 'email'}`);
     button.textContent = t('ct-copied-btn');
     clearTimeout(button.timer);
     button.timer = setTimeout(() => { button.textContent = t('ct-copy'); }, COPIED_MS);
@@ -85,8 +86,8 @@ export function render(root, ctx) {
 
   function busy(on) {
     form.toggleAttribute('aria-busy', on);
-    sendButtons.forEach((b) => { b.disabled = on; });
-    toolLabel.textContent = t(on ? 'ct-send-busy' : 'ml-send');
+    sendButton.disabled = on;
+    sendButton.textContent = t(on ? 'ct-send-busy' : 'ml-send');
   }
 
   function openDialog() {
@@ -136,6 +137,15 @@ export function render(root, ctx) {
     if (state !== 'ct-st-ready') say('ct-st-ready'); else paint();
   }));
 
+  // Clear: empties what the visitor typed (To stays), drops the marks and starts again at Name.
+  $('.ct-clear', form).addEventListener('click', () => {
+    if (form.hasAttribute('aria-busy')) return;
+    Object.values(fields).forEach((el) => { el.value = ''; el.removeAttribute('aria-invalid'); });
+    hintKey = '';
+    say('ct-st-cleared');
+    fields.name.focus();
+  });
+
   dialog.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-dlg]')?.dataset.dlg;
     if (act === 'ok') closeDialog();
@@ -145,7 +155,7 @@ export function render(root, ctx) {
     }
   });
 
-  bus.on('lang:changed', () => { toolLabel.textContent = t(form.hasAttribute('aria-busy') ? 'ct-send-busy' : 'ml-send'); paint(); });
+  bus.on('lang:changed', () => { sendButton.textContent = t(form.hasAttribute('aria-busy') ? 'ct-send-busy' : 'ml-send'); paint(); });
   paint();
 
   return { reset: () => say('ct-st-ready') };

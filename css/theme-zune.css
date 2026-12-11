@@ -141,10 +141,6 @@ html[data-theme="zune"] .ab-langs dd { color: #ECECEC; }
 html[data-theme="zune"] .xv.ct-body { background: #1F1F22; color: #ECECEC; }
 html[data-theme="zune"] .ct-compose { background: #26262A; border-color: #F26B21; box-shadow: none; }
 html[data-theme="zune"] .ct-cbar { background: linear-gradient(#4A4A50, #34343A 50%, #222226); }
-html[data-theme="zune"] .ct-ctools { background: linear-gradient(#34343A, #26262A); border-color: #3A3A40; box-shadow: none; }
-html[data-theme="zune"] .ct-ctool { color: #ECECEC; }
-html[data-theme="zune"] .ct-ctool:hover:not(:disabled) { background: #3A3A40; border-color: #55555C; }
-html[data-theme="zune"] .ct-ctool:active:not(:disabled) { background: #1B1B1E; border-color: #55555C; }
 html[data-theme="zune"] .ct-fields { border-color: #3A3A40; box-shadow: none; }
 html[data-theme="zune"] .ct-in, html[data-theme="zune"] .ct-text { background: #121214; color: #ECECEC; border-color: #4A4A52; }
 html[data-theme="zune"] .ct-in[readonly] { background: #1B1B1E; color: #A8A8B0; }

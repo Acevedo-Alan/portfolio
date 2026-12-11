@@ -641,22 +641,20 @@
           <div class="ct-wrap">
             <form class="ct-compose" id="ct-form" novalidate aria-labelledby="ct-compose-title">
               <div class="ct-cbar"><img src="imgs/xp-icons/email.png" alt="" width="16" height="16" draggable="false"><span id="ct-compose-title" data-i18n="ct-new-msg">Mensaje nuevo</span></div>
-              <div class="ct-ctools" role="toolbar" data-i18n-label="ct-new-msg">
-                <button type="submit" class="ct-ctool"><img src="imgs/xp-icons/email.png" alt="" width="16" height="16" draggable="false"><span data-i18n="ml-send">Enviar</span></button>
-              </div>
               <div class="ct-fields">
                 <label for="ct-to" data-i18n="ml-to">Para:</label>
                 <input id="ct-to" class="ct-in" type="text" readonly value="Alan Acevedo &lt;acevedo.j.alan@gmail.com&gt;">
-                <label for="ct-from" data-i18n="ml-from">De:</label>
+                <label for="ct-from" data-i18n="ct-name">Nombre:</label>
                 <input id="ct-from" class="ct-in" type="text" name="name" required autocomplete="name" data-i18n-placeholder="ct-from-ph">
-                <label for="ct-reply" data-i18n="ct-reply">Responder a:</label>
+                <label for="ct-reply" data-i18n="ct-reply">Tu correo:</label>
                 <input id="ct-reply" class="ct-in" type="email" name="email" required autocomplete="email" spellcheck="false" data-i18n-placeholder="ct-reply-ph">
                 <label for="ct-subject" data-i18n="ml-subject">Asunto:</label>
                 <input id="ct-subject" class="ct-in" type="text" name="subject" required data-i18n-placeholder="ct-subject-ph">
               </div>
-              <textarea id="ct-text" class="ct-text" name="message" rows="9" required data-i18n-label="ml-body" data-i18n-placeholder="ct-text-ph"></textarea>
+              <textarea id="ct-text" class="ct-text" name="message" rows="8" required data-i18n-label="ml-body" data-i18n-placeholder="ct-text-ph"></textarea>
               <div class="ct-cfoot">
                 <span class="ct-hint" id="ct-hint" role="alert"></span>
+                <button type="button" class="btn-xp ct-clear" data-i18n="ct-clear">Limpiar</button>
                 <button type="submit" class="btn-xp principal-d ct-send" data-i18n="ml-send">Enviar</button>
               </div>
               <div class="ct-dlg" id="ct-dlg" hidden>
@@ -687,12 +685,12 @@
                 </li>
                 <li class="ct-item" data-kind="github">
                   <svg class="ct-mark" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
-                  <div class="ct-item-text"><b>GitHub</b><a href="https://github.com/Acevedo-Alan" target="_blank" rel="noopener">github.com/Acevedo-Alan</a></div>
+                  <div class="ct-item-text"><b>GitHub</b><a href="https://github.com/Acevedo-Alan" target="_blank" rel="noopener noreferrer">github.com/Acevedo-Alan</a></div>
                   <button type="button" class="btn-xp ct-copy" data-copy="https://github.com/Acevedo-Alan" data-i18n="ct-copy"></button>
                 </li>
                 <li class="ct-item" data-kind="linkedin">
                   <svg class="ct-mark" aria-hidden="true" focusable="false"><use href="#i-linkedin"/></svg>
-                  <div class="ct-item-text"><b>LinkedIn</b><a href="https://linkedin.com/in/acevedo-alan" target="_blank" rel="noopener">linkedin.com/in/acevedo-alan</a></div>
+                  <div class="ct-item-text"><b>LinkedIn</b><a href="https://linkedin.com/in/acevedo-alan" target="_blank" rel="noopener noreferrer">linkedin.com/in/acevedo-alan</a></div>
                   <button type="button" class="btn-xp ct-copy" data-copy="https://linkedin.com/in/acevedo-alan" data-i18n="ct-copy"></button>
                 </li>
                 </ul>
