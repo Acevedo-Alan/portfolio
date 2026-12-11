@@ -7,7 +7,6 @@
 import { $, icon } from '../core/dom.js';
 import * as bus from '../core/bus.js';
 import * as windows from './windowManager.js';
-import { findApp } from '../apps/registry.js';
 import { translate } from '../i18n/i18n.js';
 
 const tasks = new Map();   // window id -> <button>
@@ -20,16 +19,20 @@ export function init() {
   bus.on('window:closed', ({ id }) => removeTask(id));
   bus.on('window:focused', ({ id }) => markActive(id));
   bus.on('window:minimized', () => markActive(null));
+  bus.on('window:retitled', ({ id, icon: iconId, title }) => {      // the Explorer shows the section it is on
+    const btn = tasks.get(id);
+    if (btn) paintTask(btn, iconId, title);
+  });
 }
 
 function addTask(id) {
   if (tasks.has(id)) return;
-  const app = findApp(id);
+  const { icon: iconId, title } = windows.getTitle(id);
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'task';
   btn.dataset.win = id;
-  btn.innerHTML = `${icon(app.icon)}<span data-i18n="${app.title}"></span>`;
+  paintTask(btn, iconId, title);
   btn.addEventListener('click', () => {
     if (windows.getStatus(id) === 'min') windows.open(id);
     else if (windows.getActiveId() === id) windows.minimize(id);
@@ -37,6 +40,10 @@ function addTask(id) {
   });
   $('#tasks').appendChild(btn);
   tasks.set(id, btn);
+}
+
+function paintTask(btn, iconId, title) {
+  btn.innerHTML = `${icon(iconId)}<span data-i18n="${title}"></span>`;
   translate(btn);
 }
 

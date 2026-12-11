@@ -56,6 +56,9 @@ export class ChessRenderer {
   #last = 0;
   #disposed = false;
   #raycaster = new THREE.Raycaster();
+  #rim = null;                 // back light that follows the camera (see #addLights)
+  #floor = null;               // the shadow catcher under the board
+  #top = false;                // top view: see setTopView
   #onPointerUp = (e) => { if (e.button === 0 && !this.rig.dragged && this.onSquareClick) { const square = this.#squareAt(e); if (square) this.onSquareClick(square); } };
   #hoverQueued = false;
   #onPointerMove = (e) => {
@@ -106,6 +109,16 @@ export class ChessRenderer {
     this.rig.focusOn(square ? squareToWorld(square) : null);
     this.rig.autoOrbit = true;
   }
+
+  /**
+   * Eases to the view from straight above (true) or back to the 3D perspective (false). From above the
+   * glossy marble would mirror the light panel overhead and wash out, and the pieces' shadows on the floor
+   * would show past the board as loose blots: both fade out (see #frame).
+   */
+  setTopView(on) { this.#top = Boolean(on); this.rig.setTopView(on); }
+
+  /** Shows or hides the a-h / 1-8 coordinates on the frame. */
+  setCoordinates(visible) { this.board.setLabelsVisible(visible); }
 
   /** Where a square is in the world: [x, y, z]. */
   squareWorld(square) { return squareToWorld(square).toArray(); }
@@ -165,6 +178,17 @@ export class ChessRenderer {
     const fill = new THREE.DirectionalLight(0x9db8ff, 0.6);
     fill.position.set(6, 5, -6);
     this.scene.add(fill);
+    // Rim light: from behind the board as seen by the camera (moved every frame), low and cool, so the
+    // edges of the far pieces, the dark ones especially, catch a thin highlight against the background.
+    this.#rim = new THREE.DirectionalLight(0xd6e4ff, 2.2);
+    this.scene.add(this.#rim, this.#rim.target);
+  }
+
+  /** Puts the rim light opposite the camera, a little above the board. */
+  #placeRim() {
+    const { x, z } = this.rig.camera.position;
+    const flat = Math.hypot(x, z) || 1;
+    this.#rim.position.set((-x / flat) * 10, 4, (-z / flat) * 10);
   }
 
   /** An invisible floor that only shows the board's shadow. */
@@ -173,6 +197,7 @@ export class ChessRenderer {
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.26;
     floor.receiveShadow = true;
+    this.#floor = floor;
     this.scene.add(floor);
   }
 
@@ -180,7 +205,11 @@ export class ChessRenderer {
     const dt = Math.min((time - this.#last) / 1000, 0.1) || 0;
     this.#last = time;
     if (this.#canvas.getClientRects().length === 0) return;   // window minimized or hidden: skip drawing
-    this.rig.update(1 - Math.exp(-dt * 10), dt);
+    const k = 1 - Math.exp(-dt * 10);
+    this.rig.update(k, dt);
+    this.#placeRim();
+    this.scene.environmentIntensity += ((this.#top ? 0.22 : 0.7) - this.scene.environmentIntensity) * k;
+    this.#floor.material.opacity += ((this.#top ? 0 : 0.4) - this.#floor.material.opacity) * k;
     this.#updaters.forEach((fn) => fn(dt));
     this.#renderer.render(this.scene, this.rig.camera);
   }

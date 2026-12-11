@@ -18,6 +18,7 @@ export async function mount() {
   const prev = $('[data-act="prev"]', body), next = $('[data-act="next"]', body);
   const zoomOut = $('[data-act="zoom-out"]', body), zoomIn = $('[data-act="zoom-in"]', body);
   const fit = $('[data-act="fit"]', body);
+  const zoomBox = $('.cv-zoom', body);
 
   let pdf = null, page = 1, zoom = 1, fitWidth = true, task = null, pending = false;
 
@@ -42,6 +43,8 @@ export async function mount() {
     pager.textContent = `${page} / ${pdf.numPages}`;
     prev.disabled = page <= 1; next.disabled = page >= pdf.numPages;
     zoomOut.disabled = zoom <= ZOOM_MIN; zoomIn.disabled = zoom >= ZOOM_MAX;
+    zoomBox.textContent = Math.round(zoom * 100) + '%';              // the zoom in use, fitted or chosen
+    fit.setAttribute('aria-pressed', String(fitWidth));
     if (pending) { pending = false; render(); }
   }
 

@@ -1,12 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Two buddies, Messenger style: green behind on the left, blue in front on the right. Glossy XP gradients, dark outlines. -->
   <defs>
-    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6FE0"/><stop offset="1" stop-color="#8EC3F5"/></linearGradient>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6DBE3A"/><stop offset="1" stop-color="#2F8A24"/></linearGradient>
+    <radialGradient id="gh" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#D9FFB8"/><stop offset=".45" stop-color="#6FD33C"/><stop offset="1" stop-color="#2E8A12"/></radialGradient>
+    <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE35A"/><stop offset=".55" stop-color="#46B020"/><stop offset="1" stop-color="#2A7A10"/></linearGradient>
+    <radialGradient id="bh" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#E0F1FF"/><stop offset=".45" stop-color="#4FA8F5"/><stop offset="1" stop-color="#1557C0"/></radialGradient>
+    <linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC2FF"/><stop offset=".55" stop-color="#2F86E8"/><stop offset="1" stop-color="#1449A8"/></linearGradient>
   </defs>
-  <rect x="1" y="1" width="30" height="30" rx="5" fill="url(#s)" stroke="#1B45B5" stroke-width="1.5"/>
-  <path d="M1.8 24C8 19 15 22 20 20.5s8-3 10.2-1.5V27a4.2 4.2 0 0 1-4.2 4.2H6A4.2 4.2 0 0 1 1.8 27z" fill="url(#g)"/>
-  <path d="M6 7c3.4-1.6 6-1.6 9.4 0v7.2c-3.4-1.6-6-1.6-9.4 0z" fill="#F35325"/>
-  <path d="M16.6 7.8c3.2 1.5 6.4 1.5 9.4 0V15c-3 1.5-6.2 1.5-9.4 0z" fill="#81BC06"/>
-  <path d="M6 15.2c3.4-1.6 6-1.6 9.4 0v7.2c-3.4-1.6-6-1.6-9.4 0z" fill="#05A6F0"/>
-  <path d="M16.6 16c3.2 1.5 6.4 1.5 9.4 0v7.2c-3 1.5-6.2 1.5-9.4 0z" fill="#FFBA08"/>
+  <!-- green buddy -->
+  <path d="M2.2 25.5c0-5.6 3.6-9.4 8.8-9.4s8.8 3.8 8.8 9.4v.8H2.2z" fill="url(#gb)" stroke="#1D5A0A" stroke-width="1.1" stroke-linejoin="round"/>
+  <circle cx="11" cy="9" r="5.6" fill="url(#gh)" stroke="#1D5A0A" stroke-width="1.1"/>
+  <ellipse cx="9.4" cy="6.8" rx="2.4" ry="1.4" fill="#fff" opacity=".55"/>
+  <!-- blue buddy, in front -->
+  <path d="M10.6 30.4c0-6 3.9-10 9.6-10s9.6 4 9.6 10v.9H10.6z" fill="url(#bb)" stroke="#0B2F7A" stroke-width="1.1" stroke-linejoin="round"/>
+  <circle cx="20.2" cy="13.4" r="6.1" fill="url(#bh)" stroke="#0B2F7A" stroke-width="1.1"/>
+  <ellipse cx="18.5" cy="11" rx="2.6" ry="1.5" fill="#fff" opacity=".6"/>
 </svg>

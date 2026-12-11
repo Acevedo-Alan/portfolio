@@ -24,7 +24,7 @@ export function init(apps) {
 
   const entry = (app) => {
     const item = document.createElement('li');
-    item.dataset.group = app.group || '';                      // the recruiter profile hides the "extras" group
+    item.dataset.group = app.group || '';
     item.innerHTML = `<button type="button" role="menuitem">${icon(app.icon)}<span data-i18n="${app.title}"></span></button>`;
     $('button', item).addEventListener('click', () => { close(); windows.open(app.id); });
     return item;

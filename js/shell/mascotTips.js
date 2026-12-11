@@ -41,17 +41,18 @@ function fire(rule) {
   if (spoke) { fired.add(rule.id); remember(); }
 }
 
-function onFocused({ id }) {
+// Rules name sections ("stack", "proyectos"): the subject of the active window, i.e. the Explorer's view.
+function onFocused({ subject }) {
   clearTimeout(dwellTimer);
-  if (!id) return;
-  const rule = RULES.find((r) => r.kind === 'dwell' && r.app === id && !fired.has(r.id));
+  if (!subject) return;
+  const rule = RULES.find((r) => r.kind === 'dwell' && r.app === subject && !fired.has(r.id));
   if (!rule) return;
-  dwellTimer = setTimeout(() => { if (windows.getActiveId() === id && document.visibilityState === 'visible') fire(rule); }, rule.afterMs);
+  dwellTimer = setTimeout(() => { if (windows.getActiveSubject() === subject && document.visibilityState === 'visible') fire(rule); }, rule.afterMs);
 }
 
-function onOpened({ id, quiet }) {
+function onOpened({ subject, quiet }) {
   if (quiet) return;
-  opened.add(id);
+  opened.add(subject);
   RULES.filter((r) => r.kind === 'opened' && opened.size >= r.count).forEach(fire);
 }
 

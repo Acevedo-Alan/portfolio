@@ -1,0 +1,83 @@
+/* ---------- Sobre mí: Windows XP Welcome Center ----------
+   A blue Luna banner, then a white body that scrolls on its own only when the window is too small:
+   intro + buttons | featured project (groupbox), and the "where to start" shortcut grid.
+   Tahoma, Win32 borders; no rounded cards or soft shadows. */
+
+.win-body.wc-body {
+  padding: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; color: #000; container: wc / inline-size;
+  font: 11px/1.45 Tahoma, "Segoe UI", sans-serif; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
+}
+
+/* ----- 1. Banner ----- */
+.wc-banner {
+  flex: none; height: 110px; display: flex; align-items: center; gap: 16px; padding: 0 max(22px, calc((100% - 880px) / 2));   /* full-width blue band, content aligned with the body column */
+  background: linear-gradient(#4A76D0, #245EDC); color: #fff; border-bottom: 1px solid #1941A5;
+}
+.wc-avatar {
+  flex: none; width: 64px; height: 64px; border: 2px solid #fff; box-shadow: 2px 2px 0 rgba(0, 0, 0, .35);
+  background: var(--user-tile) center / cover no-repeat, #fff;              /* the account picture (the duck by default) */
+}
+.wc-id { min-width: 0; }
+.wc-name { margin: 0; font: 700 24px/1.15 Tahoma, "Segoe UI", sans-serif; text-shadow: 1px 1px 0 rgba(0, 0, 40, .45); }
+.wc-role { margin: 3px 0 0; font-weight: 700; font-size: 12px; }
+.wc-line { margin: 2px 0 0; color: #DCE6FB; }
+
+/* ----- scrollable body ----- */
+.wc-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 22px 14px; display: flex; flex-direction: column; gap: 14px; }
+/* maximized: the body keeps its proportions in a centered 880px column instead of stretching */
+.wc-scroll > * { width: 100%; max-width: 880px; margin-inline: auto; }
+.wc-scroll::-webkit-scrollbar { width: 17px; }
+.wc-scroll::-webkit-scrollbar-track { background: #F4F3EE; border-left: 1px solid #E6E3D5; }
+.wc-scroll::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #A9C3F5, #7FA3EC 50%, #A9C3F5); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #6A8CDC; }
+
+/* ----- 2. Main: intro | featured project (52 / 48) ----- */
+.wc-main { flex: none; display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); gap: 20px; align-items: start; }
+.wc-text { margin: 0 0 12px; font-size: 12px; line-height: 1.55; }
+.wc-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.wc-btn {
+  min-width: 0; display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px 3px 7px;
+  font: 11px/1.4 Tahoma, "Segoe UI", sans-serif; color: #000;
+}
+.wc-btn img { width: 16px; height: 16px; flex: none; }
+
+.wc-featured { margin: 0; padding: 6px 12px 10px; }
+.wc-featured legend { color: #0046D5; font: 700 11px/1.3 Tahoma, "Segoe UI", sans-serif; }
+.wc-feat-title { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font-size: 12px; }
+.wc-feat-title img { width: 16px; height: 16px; flex: none; }
+.wc-feat-desc { margin: 2px 0 0; }
+.wc-feat-meta { margin: 1px 0 8px; color: #6D6D6D; }
+.wc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
+.wc-fact { min-width: 0; padding: 4px 7px 5px; background: #F5F4EA; border: 1px solid #D6D2C2; }
+.wc-fact dt { font-weight: 700; font-size: 12px; overflow-wrap: anywhere; }
+.wc-fact dd { margin: 0; color: #555; }
+.wc-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+
+/* classic blue links (the "Ver detalles" one is a button that opens a window) */
+.wc-link { padding: 0; color: #0046D5; font: inherit; background: none; border: 0; text-decoration: none; cursor: var(--hand); }
+.wc-link:hover { text-decoration: underline; }
+.wc-link:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+
+/* ----- 3. Where to start ----- */
+.wc-start { flex: none; padding-top: 12px; border-top: 1px solid #D6D2C2; }
+.wc-start-h { margin: 0 0 8px; color: #0046D5; font: 700 12px/1.3 Tahoma, "Segoe UI", sans-serif; }
+.wc-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 14px; }
+.wc-tile {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 4px; text-align: left; color: #000;
+  font: inherit; background: none; border: 1px solid transparent; cursor: var(--hand);
+}
+.wc-tile img { width: 32px; height: 32px; flex: none; }
+.wc-tile span { min-width: 0; display: flex; flex-direction: column; }
+.wc-tile b { color: #0046D5; font-weight: 700; text-decoration: underline; }
+.wc-tile small { color: #6D6D6D; font-size: 11px; }
+.wc-tile:hover b { color: #2B7BFF; }
+.wc-tile:focus-visible { outline: 1px dotted #000; outline-offset: -1px; }
+
+/* a narrow window (resized, or a phone): one column, two shortcut columns */
+@container wc (max-width: 640px) {
+  .wc-main { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .wc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wc-banner { height: auto; padding: 12px 14px; gap: 12px; }
+  .wc-avatar { width: 52px; height: 52px; }
+  .wc-name { font-size: 20px; }
+  .wc-scroll { padding: 12px 14px; }
+}

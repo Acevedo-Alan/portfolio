@@ -21,14 +21,11 @@ html[data-theme="zune"] .wb.wb-close { background: radial-gradient(circle at 30%
 html[data-theme="zune"] .win-body { background: #1B1B1E; color: #ECECEC; }
 html[data-theme="zune"] .addr { color: #B6B6BE; border-bottom-color: #3A3A40; }
 html[data-theme="zune"] .addr-box { background: #121214; color: #ECECEC; border-color: #3A3A40; }
-html[data-theme="zune"] .nav-btn:hover:not(:disabled) { background: #34343A; border-color: #55555C; }
 html[data-theme="zune"] .win-body::-webkit-scrollbar-track { background: #1B1B1E; border-left-color: #2A2A2E; }
 html[data-theme="zune"] .win-body::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #55555C, #3A3A40 50%, #55555C); border-color: #1B1B1E; box-shadow: inset 0 0 0 1px #6A6A72; }
 
 /* ----- content surfaces ----- */
 html[data-theme="zune"] .box-subtitle { border-bottom-color: #3A3A40; }
-html[data-theme="zune"] .hero { background: linear-gradient(90deg, #26262A, #5A2A12 140%); }
-html[data-theme="zune"] .hero-role { color: #FFD2B0; }
 html[data-theme="zune"] .info-card,
 html[data-theme="zune"] .exp-item,
 html[data-theme="zune"] .proj-card,
@@ -36,28 +33,36 @@ html[data-theme="zune"] .dm,
 html[data-theme="zune"] .stack-grid { background: #232326; border-color: #3A3A40; }
 html[data-theme="zune"] .exp-head,
 html[data-theme="zune"] .proj-head { background: linear-gradient(90deg, #2E2E33, #4A2A18); }
+/* HEXA letters: the original bright swatches read well on the dark band */
+html[data-theme="zune"] .hexa-wave { --hx1: #F25C54; --hx2: #B491C8; --hx3: #4CC24C; --hx4: #E5A800; --hx5: #F2789F; --hx6: #4FA3EC; }
 html[data-theme="zune"] .proj-card.featured { border-color: #F26B21; box-shadow: 0 0 0 1px #8A3E14; }
 html[data-theme="zune"] .exp-meta,
 html[data-theme="zune"] .exp-num,
 html[data-theme="zune"] .meta-row .label,
-html[data-theme="zune"] .sp-list dt { color: #A8A8B0; }
+
 html[data-theme="zune"] .exp-meta .org { color: #ECECEC; }
 html[data-theme="zune"] .chip { background: #2E2E33; border-color: #4A4A52; color: #E2E2E6; }
 html[data-theme="zune"] .dm-cat summary::before { background: #121214; border-color: #6A6A72; color: #ECECEC; }
 html[data-theme="zune"] .dm-cat ul,
 html[data-theme="zune"] .dm-cat li::before { border-color: #55555C; }
-html[data-theme="zune"] .group { border-color: #3A3A40; }
+html[data-theme="zune"] .group { border-color: #3A3A40; box-shadow: none; }   /* the white inset bevel crossed the legend like a strikethrough */
 html[data-theme="zune"] .group legend { color: #FF9A57; }
 
 /* ----- dialogs, tabs, explorer, bin ----- */
 html[data-theme="zune"] .tab-panels { background: #1F1F22; border-color: #3A3A40; }
 html[data-theme="zune"] .tabs [role="tab"] { background: linear-gradient(#34343A, #26262A); color: #D6D6DA; border-color: #3A3A40; }
 html[data-theme="zune"] .tabs [role="tab"][aria-selected="true"] { border-bottom-color: #1F1F22; background: #1F1F22; color: #fff; box-shadow: inset 0 2px 0 #F26B21; }
-html[data-theme="zune"] .ex-tree { background: linear-gradient(#2A2A2E, #18181A); }
-html[data-theme="zune"] .ex-tree h3 { background: linear-gradient(90deg, #3A3A40, #4A2A18); }
-html[data-theme="zune"] .ex-tree > ul { background: #232326; }
-html[data-theme="zune"] .ex-tree ul ul { border-color: #55555C; }
-html[data-theme="zune"] .ex-main { background: #1B1B1E; }
+html[data-theme="zune"] .tp-pane { background: linear-gradient(#2A2A2E, #18181A); }
+html[data-theme="zune"] .tp-head button { background: linear-gradient(90deg, #3A3A40, #4A2A18); color: #FFB27F; }
+html[data-theme="zune"] .tp-body { background: #232326; border-color: #3A3A40; }
+html[data-theme="zune"] .tp-link, html[data-theme="zune"] .tp-details { color: #ECECEC; }
+html[data-theme="zune"] .ex-main, html[data-theme="zune"] .ex-table td { background: #1B1B1E; color: #ECECEC; }
+html[data-theme="zune"] .ex-table th { background: linear-gradient(#34343A, #26262A); color: #D6D6DA; border-color: #3A3A40; }
+html[data-theme="zune"] .ex-table tbody tr:hover td { background: #26262A; }
+html[data-theme="zune"] .ex-table tbody tr.selected td { background: #F26B21; color: #fff; }
+html[data-theme="zune"] .ex-status, html[data-theme="zune"] .ex-status span { color: #D6D6DA; border-color: #3A3A40; }
+html[data-theme="zune"] .ex-facts dt, html[data-theme="zune"] .tp-meta dt, html[data-theme="zune"] .ex-folder-hint { color: #A8A8B0; }
+html[data-theme="zune"] .ex-sub { color: #FF9A57; }
 html[data-theme="zune"] .bin-body, html[data-theme="zune"] .bin-main { background: #1B1B1E; }
 html[data-theme="zune"] .bin-intro { color: #B6B6BE; }
 html[data-theme="zune"] .bin-table { border-color: #3A3A40; }
@@ -101,3 +106,67 @@ html[data-theme="zune"] .sm-body li > button, html[data-theme="zune"] .sm-body l
 html[data-theme="zune"] .sm-right li > a, html[data-theme="zune"] .sm-right li > button { color: #FFB27F; }
 html[data-theme="zune"] .sm-foot { background: linear-gradient(#34343A, #222226); }
 html[data-theme="zune"] .dp-tile:has(input:checked) { border-color: #F26B21; background: rgba(242, 107, 33, .25); }
+
+/* ----- Explorer header (menu bar, toolbar, address bar) and the Stack properties box ----- */
+html[data-theme="zune"] .xc { color: #ECECEC; }
+html[data-theme="zune"] .xc-menubar, html[data-theme="zune"] .xc-addr { border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .xc-mb { color: #ECECEC; }
+html[data-theme="zune"] .xc-mb:hover, html[data-theme="zune"] .xc-mb[aria-expanded="true"] { background: #F26B21; }
+html[data-theme="zune"] .xc-menu { background: #232326; border-color: #55555C; }
+html[data-theme="zune"] .xc-menu [role^="menuitem"] { color: #ECECEC; }
+html[data-theme="zune"] .xc-menu [role^="menuitem"]:hover, html[data-theme="zune"] .xc-menu [role^="menuitem"]:focus-visible { background: #F26B21; }
+html[data-theme="zune"] .xc-toolbar { background: linear-gradient(#34343A, #26262A); border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .xc-tb, html[data-theme="zune"] .xc-go { color: #ECECEC; }
+html[data-theme="zune"] .xc-tb:hover:not(:disabled), html[data-theme="zune"] .xc-go:hover { background: #3A3A40; border-color: #55555C; }
+html[data-theme="zune"] .xc-tb:disabled { color: #6A6A72; }
+html[data-theme="zune"] .xc-addr label { color: #B6B6BE; }
+html[data-theme="zune"] .xc-addr-box { background: #121214; border-color: #3A3A40; }
+html[data-theme="zune"] .xc-addr-box input { color: #ECECEC; }
+html[data-theme="zune"] .xv.dm-body, html[data-theme="zune"] .dm-props-box { background: #1B1B1E; color: #ECECEC; }
+html[data-theme="zune"] .dm-cat li.sel { background: #F26B21; }
+html[data-theme="zune"] .dm-props-type, html[data-theme="zune"] .dm-props-hint { color: #A8A8B0; }
+html[data-theme="zune"] .dm-proj { color: #FF9A57; }
+html[data-theme="zune"] .dm-divider { border-color: #3A3A40; box-shadow: none; }
+
+/* ----- Sobre mí (profile view) ----- */
+html[data-theme="zune"] .xv.ab-body { background: #1F1F22; color: #ECECEC; }
+html[data-theme="zune"] .ab-head { border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .ab-avatar { border-color: #55555C; background: #121214; }
+html[data-theme="zune"] .ab-name, html[data-theme="zune"] .ab-how b::before, html[data-theme="zune"] .tp-navlink { color: #FF9A57; }
+html[data-theme="zune"] .ab-kv dt { color: #A8A8B0; }
+html[data-theme="zune"] .ab-how li + li { border-color: #3A3A40; }
+html[data-theme="zune"] .ab-langs dd { color: #ECECEC; }
+
+/* ----- Contacto (composer + details) ----- */
+html[data-theme="zune"] .xv.ct-body { background: #1F1F22; color: #ECECEC; }
+html[data-theme="zune"] .ct-compose { background: #26262A; border-color: #F26B21; box-shadow: none; }
+html[data-theme="zune"] .ct-cbar { background: linear-gradient(#4A4A50, #34343A 50%, #222226); }
+html[data-theme="zune"] .ct-ctools { background: linear-gradient(#34343A, #26262A); border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .ct-ctool { color: #ECECEC; }
+html[data-theme="zune"] .ct-ctool:hover:not(:disabled) { background: #3A3A40; border-color: #55555C; }
+html[data-theme="zune"] .ct-ctool:active:not(:disabled) { background: #1B1B1E; border-color: #55555C; }
+html[data-theme="zune"] .ct-fields { border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .ct-in, html[data-theme="zune"] .ct-text { background: #121214; color: #ECECEC; border-color: #4A4A52; }
+html[data-theme="zune"] .ct-in[readonly] { background: #1B1B1E; color: #A8A8B0; }
+html[data-theme="zune"] .ct-in:focus, html[data-theme="zune"] .ct-text:focus { border-color: #F26B21; box-shadow: none; }
+html[data-theme="zune"] .ct-in[aria-invalid], html[data-theme="zune"] .ct-text[aria-invalid] { border-color: #E5483A; background: #2A1614; }
+html[data-theme="zune"] .ct-hint { color: #FF7A6B; }
+html[data-theme="zune"] .ct-item + .ct-item { border-color: #3A3A40; }
+html[data-theme="zune"] .ct-item-text a { color: #FF9A57; }
+html[data-theme="zune"] .ct-cells dd { color: #ECECEC; }
+html[data-theme="zune"] .ct-dlg { background: rgba(20, 20, 22, .6); }
+html[data-theme="zune"] .xpd { color: #ECECEC; }                           /* message boxes (Contacto, Ajedrez) */
+
+/* ----- Experiencia (properties box) and Sobre mí (welcome center) ----- */
+html[data-theme="zune"] .xp-body, html[data-theme="zune"] .xv.edu-body, html[data-theme="zune"] .xp-detail, html[data-theme="zune"] .xp-split { background: #1F1F22; color: #ECECEC; }
+html[data-theme="zune"] .xp-split { border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .xp-body > .ex-main { background: #1F1F22; }
+html[data-theme="zune"] .xp-cell { background: #121214; border-color: #3A3A40; box-shadow: none; }
+html[data-theme="zune"] .xp-cell dt, html[data-theme="zune"] .wc-feat-meta, html[data-theme="zune"] .wc-fact dd, html[data-theme="zune"] .wc-tile small { color: #A8A8B0; }
+html[data-theme="zune"] .xp-sub, html[data-theme="zune"] .wc-tile { color: #ECECEC; }
+html[data-theme="zune"] .win-body.wc-body { background: #1B1B1E; color: #ECECEC; }
+html[data-theme="zune"] .wc-banner { background: linear-gradient(#3A3A40, #26262A); border-bottom-color: #F26B21; }
+html[data-theme="zune"] .wc-line { color: #C8C8CE; }
+html[data-theme="zune"] .wc-fact { background: #232326; border-color: #3A3A40; }
+html[data-theme="zune"] .wc-start { border-top-color: #3A3A40; }
+html[data-theme="zune"] .wc-start-h, html[data-theme="zune"] .wc-link, html[data-theme="zune"] .wc-tile b, html[data-theme="zune"] .wc-featured legend { color: #FF9A57; }

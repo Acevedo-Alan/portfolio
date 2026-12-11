@@ -5,6 +5,16 @@
  *
  * It knows nothing about the taskbar, mascot or sounds' consumers: it just
  * announces what happened on the event bus (see core/bus.js).
+ *
+ * Hosted apps: an app with `host: '<window id>'` in the registry has no window of its own; it is a
+ * view inside that window (the portfolio sections live in the Explorer window, see
+ * shell/explorerWindow.js). host() registers who shows them, and open(id) hands the request over,
+ * so the desktop, Start menu, terminal and links keep calling windows.open('stack') as before.
+ *
+ * Titles: setTitle() changes a window's icon and title at runtime (the Explorer shows the section
+ * it is on) and its "subject", the section the visitor is looking at. Events carry it:
+ *   window:opened   { id, subject, quiet, restored }   window:focused { id, subject }
+ *   window:retitled { id, icon, title, subject }
  */
 
 import { $, icon, clamp } from '../core/dom.js';
@@ -28,6 +38,8 @@ const GLYPHS = {
 
 /** id -> { app, el, status: 'closed' | 'open' | 'min', maximized, leaving } (leaving = the effect still hiding it) */
 const wins = new Map();
+/** hosted app id -> (id, options) => void, see host() */
+const hosted = new Map();
 let zTop = 100;
 let activeId = null;
 let cascade = 0;
@@ -38,12 +50,45 @@ export function init(apps) {
   apps.forEach(build);
 }
 
-export const has = (id) => wins.has(id);
+export const has = (id) => wins.has(id) || hosted.has(id);
 export const getStatus = (id) => (wins.has(id) ? wins.get(id).status : 'closed');
+/** What the visitor is looking at in window `id`: its section (hosted views) or the window itself. */
+export const getSubject = (id) => (wins.has(id) ? wins.get(id).subject || id : null);
+export const getActiveSubject = () => (activeId ? getSubject(activeId) : null);
+/** The icon and title key of a window's task button right now (they can change, see setTitle). */
+export const getTitle = (id) => {
+  const w = wins.get(id);
+  return w ? { icon: w.icon, title: w.taskTitle } : null;
+};
+
+/** Makes `ids` views of another window: open(id) then calls `show(id, options)` instead. */
+export function host(ids, show) {
+  ids.forEach((id) => hosted.set(id, show));
+}
+
+/** Changes a window's title bar (icon, i18n key) and subject; the taskbar follows via "window:retitled". */
+export function setTitle(id, { icon: iconId, title, subject }) {
+  const w = wins.get(id);
+  if (!w) return;
+  if (iconId && iconId !== w.icon) {
+    w.icon = iconId;
+    $('.t-ico', w.el).outerHTML = icon(iconId, 't-ico');
+  }
+  if (title && title !== w.title) {
+    w.title = w.taskTitle = title;
+    const text = $('.t-text', w.el);
+    text.setAttribute('data-i18n', title);
+    translate(text.parentElement);
+  }
+  if (subject) w.subject = subject;
+  bus.emit('window:retitled', { id, icon: w.icon, title: w.taskTitle, subject: getSubject(id) });
+}
 export const getActiveId = () => activeId;
 export const getElement = (id) => (wins.has(id) ? wins.get(id).el : null);
 
-export function open(id, { quiet = false } = {}) {
+export function open(id, options = {}) {
+  if (hosted.has(id)) { hosted.get(id)(id, options); return; }
+  const { quiet = false } = options;
   const w = wins.get(id);
   if (!w) return;
   const wasClosed = w.status === 'closed';
@@ -64,7 +109,7 @@ export function open(id, { quiet = false } = {}) {
   w.status = 'open';
   focus(id);
   w.el.focus({ preventScroll: true });
-  bus.emit('window:opened', { id, quiet, restored });
+  bus.emit('window:opened', { id, subject: getSubject(id), quiet, restored });
 }
 
 export function focus(id) {
@@ -73,7 +118,7 @@ export function focus(id) {
   w.el.style.zIndex = ++zTop;
   activeId = id;
   wins.forEach((other) => other.el.classList.toggle('active', other === w));
-  bus.emit('window:focused', { id });
+  bus.emit('window:focused', { id, subject: getSubject(id) });
 }
 
 export function minimize(id) {
@@ -162,29 +207,8 @@ function controlButton(act) {
   return `<button type="button" class="wb wb-${act}" data-act="${act}" data-i18n-label="win-${act}">${GLYPHS[act]}</button>`;
 }
 
-function navButtons() {
-  return '<div class="addr-nav">'
-    + [['back', 'back'], ['forward', 'forward'], ['up', 'up']]
-      .map(([dir, sym]) => `<button type="button" class="nav-btn" data-nav="${dir}" data-i18n-label="nav-${dir}">${icon(sym)}</button>`)
-      .join('')
-    + '</div>';
-}
-
-const VIEWS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" fill="#fff" stroke="#3F5A8C"/><path d="M6 8h4M6 12h4M6 16h4" stroke="#3F5A8C" stroke-width="2"/><path d="M13 8h5M13 12h5M13 16h5" stroke="#9BB0D6" stroke-width="2"/></svg>';
-
-/** The standard toolbar of an Explorer-style window: Back, Forward, Up and a Views menu. js/apps/experience.js wires it. */
-function toolbar() {
-  const button = (name, sym) => `<button type="button" class="xtb-btn" data-tb="${name}">${icon(sym)}<span data-i18n="nav-${name}"></span></button>`;
-  return `<div class="xtb" role="toolbar" data-i18n-label="tb-label">`
-    + button('back', 'back') + button('forward', 'forward') + button('up', 'up')
-    + '<span class="xtb-sep" aria-hidden="true"></span>'
-    + `<span class="xtb-drop"><button type="button" class="xtb-btn" data-tb="views" aria-haspopup="menu" aria-expanded="false">${VIEWS_ICON}<span data-i18n="tb-views"></span><i class="xtb-caret" aria-hidden="true"></i></button>`
-    + '<ul class="xtb-menu" role="menu" hidden>'
-    + ['details', 'list'].map((view) => `<li role="none"><button type="button" role="menuitemradio" aria-checked="false" data-view="${view}"><span class="xtb-dot" aria-hidden="true"></span><span data-i18n="tb-view-${view}"></span></button></li>`).join('')
-    + '</ul></span></div>';
-}
-
 function build(app) {
+  if (app.host) return;                           // a view of another window (see host())
   const el = document.getElementById('win-' + app.id);
   const chrome = chromeOf(app);
   el.classList.add('window', chrome);
@@ -194,24 +218,19 @@ function build(app) {
 
   const bar = document.createElement('div');
   bar.className = 'titlebar';
-  bar.innerHTML = `${icon(app.icon, 't-ico')}<span class="t-text" id="title-${app.id}" data-i18n="${app.title}"></span>`
+  bar.innerHTML = `${icon(app.icon, 't-ico')}<span class="t-text" id="title-${app.id}" data-i18n="${app.caption || app.title}"></span>`
     + `<div class="t-btns">${CONTROLS[chrome].map(controlButton).join('')}</div>`;
   el.prepend(bar);
 
-  if (!app.noAddr) {
+  // The Explorer window gets its header (menu bar, toolbar, address bar) from shell/explorerWindow.js.
+  if (!app.noAddr && !app.explorer) {
     const addr = document.createElement('div');
     addr.className = 'addr';
-    addr.innerHTML = (app.nav ? navButtons() : '')
-      + `<span data-i18n="addr-label"></span><div class="addr-box" id="addr-${app.id}">${icon('folder-closed')}<span>C:\\Portfolio\\${app.id}</span></div>`;
+    addr.innerHTML = `<span data-i18n="addr-label"></span><div class="addr-box" id="addr-${app.id}">${icon('folder-closed')}<span>C:\\Portfolio\\${app.id}</span></div>`;
     bar.after(addr);
   }
-  if (app.toolbar) {
-    const tb = document.createElement('div');
-    tb.innerHTML = toolbar();
-    bar.after(tb.firstChild);                                     // title bar, toolbar, then the address bar
-  }
 
-  const w = { app, el, status: 'closed', maximized: false, leaving: null };
+  const w = { app, el, status: 'closed', maximized: false, leaving: null, icon: app.icon, title: app.caption || app.title, taskTitle: app.title, subject: null };
   wins.set(app.id, w);
 
   el.addEventListener('pointerdown', () => focus(app.id), true);
@@ -284,11 +303,13 @@ function enableResize(w) {
         const dx = ev.clientX - e.clientX;
         const dy = ev.clientY - e.clientY;
         let { left, top, width, height } = r;
-        if (dir.includes('e')) width = Math.max(MIN_W, r.width + dx);
-        if (dir.includes('s')) height = Math.max(MIN_H, r.height + dy);
-        if (dir.includes('w')) { width = Math.max(MIN_W, r.width - dx); left = r.left + (r.width - width); }
+        const minW = w.app.minW || MIN_W;
+        const minH = w.app.minH || MIN_H;
+        if (dir.includes('e')) width = Math.max(minW, r.width + dx);
+        if (dir.includes('s')) height = Math.max(minH, r.height + dy);
+        if (dir.includes('w')) { width = Math.max(minW, r.width - dx); left = r.left + (r.width - width); }
         if (dir.includes('n')) {
-          height = Math.max(MIN_H, r.height - dy);
+          height = Math.max(minH, r.height - dy);
           top = Math.max(0, r.top + (r.height - height));
           height = r.top + r.height - top;
         }
@@ -318,6 +339,6 @@ function activateTopmost() {
   } else {
     activeId = null;
     wins.forEach((w) => w.el.classList.remove('active'));
-    bus.emit('window:focused', { id: null });
+    bus.emit('window:focused', { id: null, subject: null });
   }
 }

@@ -80,8 +80,7 @@ function leaveDesktop() {
   bus.emit('power:down');
   bus.emit('startmenu:close');
   windows.closeAll();
-  try { ['portfolio-welcomed', 'portfolio-token', 'portfolio-profile'].forEach((key) => sessionStorage.removeItem(key)); } catch (e) { /* storage unavailable */ }
-  delete document.documentElement.dataset.profile;
+  try { ['portfolio-welcomed', 'portfolio-token'].forEach((key) => sessionStorage.removeItem(key)); } catch (e) { /* storage unavailable */ }
 }
 
 /** Back to the welcome screen, then the desktop. */
@@ -89,7 +88,6 @@ async function logOn() {
   hideScreen();
   await welcome.run({ force: true });
   windows.open('whoami', { quiet: true });
-  if (welcome.isRecruiter()) windows.open('experiencia', { quiet: true });
   desktopFadeIn();
 }
 

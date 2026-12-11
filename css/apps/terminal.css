@@ -1,19 +1,27 @@
 /* ---------- Command Prompt ---------- */
 #win-terminal .titlebar { cursor: default; }
+/* --term-bg / --term-fg: the `color` command (js/apps/terminal.js). The scrollbar is the windows' classic XP one
+   (css/window.css), as in cmd.exe. */
 .term-body {
-  background: #000; color: #C0C0C0; font: 14px/1.35 var(--mono); padding: 6px 8px; border-top: 0; cursor: text;
+  --term-bg: #000; --term-fg: #C0C0C0;
+  background: var(--term-bg); color: var(--term-fg); font: 14px/1.35 var(--mono); padding: 6px 8px; border-top: 0; cursor: text;
 }
-.term-body::-webkit-scrollbar-track { background: #1a1a1a; border-left-color: #333; }
+@supports not selector(::-webkit-scrollbar) { .term-body { scrollbar-color: #7FA3EC #F4F3EE; } }
 .term-log { display: flex; flex-direction: column; gap: 2px; }
 .term-line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .term-line--echo { color: #fff; }
 .cmd-hl { color: #fff; font-weight: 700; }
 .term-line a { color: #8CB4FF; }
 .term-line .k { display: inline-block; min-width: 9ch; color: #fff; }
-.term-input-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.term-input-row { display: flex; align-items: center; gap: 0; margin-top: 2px; }   /* C:\Alan>dir, no space, like cmd.exe */
 .term-prompt-inline { flex: none; color: #C0C0C0; white-space: pre; }
 .term-typed { color: #fff; }
 .term-input {
   flex: 1; min-width: 2ch; background: transparent; border: 0; outline: 0; padding: 0;
   color: #fff; font: inherit; caret-color: #C0C0C0;
 }
+
+/* after `color xy`, every line takes the chosen text color, as in cmd.exe */
+.term-colored .term-line, .term-colored .term-line--echo, .term-colored .cmd-hl, .term-colored .term-typed,
+.term-colored .term-prompt-inline, .term-colored .term-input { color: var(--term-fg); }
+.term-colored .term-input { caret-color: var(--term-fg); }

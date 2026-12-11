@@ -24,9 +24,14 @@ js/
   core/              dom helpers, viewport, storage, event bus
   i18n/              language state + es.js / en.js dictionaries
   audio/             volume.js (master volume/mute), sounds.js (XP UI sounds), effects.js (CD-drive + modem synth)
-  shell/             windowManager, taskbar, tray, startMenu, desktopIcons, contextMenu,
-                     appearance (wallpaper, theme, user picture), welcome, modal, balloon, mascot
+  shell/             windowManager, explorerWindow (ONE Explorer window that browses the portfolio
+                     sections in place: shared header, task pane, status bar, Back / Forward history),
+                     explorerChrome (its menu bar + toolbar + address bar), taskbar, tray, startMenu,
+                     desktopIcons, contextMenu, appearance (wallpaper, theme, user picture), welcome,
+                     modal, balloon, mascot
     wizards/         burnResume.js (CD-burning wizard), dialup.js (contact-as-dial-up wizard)
+  sections/          the Explorer's views, one module each exporting render(container, ctx):
+                     proyectos, stack, experiencia, educacion, contacto
   apps/              registry.js (what apps exist) + one module per interactive app
     minesweeper/     engine.js (pure rules) + ui.js
     media/           tracks.js (synth data) + chiptune.js (Web Audio synth) + filePlayer.js (audio files)
@@ -34,10 +39,13 @@ js/
                      + library.js (file tracks) + visualizers.js (registry) + ui.js
                      + scratch.js / scratchCore.js (DJ scratch, AudioWorklet) + platter.js (the disc)
     displayProps.js  wallpaper + color theme dialog
-  ui/                reusable widgets (tabs)
+  ui/                reusable widgets (tabs, taskPane: the blue XP side panel of the Explorer,
+                     projectMedia: demo link and screenshot of a project sheet, crispIcons: see 16/ below)
 sounds/              Windows XP sound effects (mp3)
-imgs/xp-icons/       31 Windows XP icons (96px, transparent), one per app and UI piece; js/core/dom.js
+imgs/xp-icons/       43 Windows XP icons (96px, transparent), one per app and UI piece; js/core/dom.js
                      icon() turns a name like "briefcase" into <img src="imgs/xp-icons/briefcase.png">
+  16/                the original hand-pixeled 16x16 drawing of 21 of them; js/ui/crispIcons.js uses it
+                     wherever an icon is shown at 16px on a standard-density screen
 imgs/xp-tiles/       the 16 XP user-account pictures (128px), used for the Start menu portrait,
                      the welcome screen and the Display Properties "Account" tab
 music/               (optional) real audio for the player, listed in js/apps/media/library.js

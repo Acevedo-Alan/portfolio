@@ -1,7 +1,12 @@
 /* ---------- Wizard dialogs (CD burning, dial-up) ---------- */
 .xp-backdrop { position: fixed; inset: 0; z-index: 9800; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 30, .38); }
-.window.xp-modal { position: relative; left: auto; top: auto; z-index: auto; width: min(520px, 100%); height: auto; }
-.wiz { display: flex; min-height: 220px; background: #fff; color: #000; }
+.window.xp-modal {
+  position: relative; left: auto; top: auto; z-index: auto; width: min(520px, 100%); height: auto;
+  max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);      /* never taller than the screen */
+}
+/* when the screen is short, the page scrolls inside and the button row stays at the foot */
+.wiz { display: flex; min-height: min(220px, 40vh); flex: 0 1 auto; overflow-y: auto; background: #fff; color: #000; }
+.wiz-buttons { flex: none; }
 .wiz-side { flex: none; width: 128px; display: grid; place-items: center; background: linear-gradient(#2D62C8, #7DA4EF); }
 .wiz-side svg, .wiz-side img { width: 76px; height: 76px; filter: drop-shadow(2px 3px 3px rgba(0, 0, 0, .4)); }
 .wiz-main { flex: 1; min-width: 0; padding: 18px 20px 14px; }

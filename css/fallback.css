@@ -39,8 +39,9 @@ html.app-failed #desktop > section {
   display: block; margin: 0 0 16px; background: #fff; border: 1px solid #7F9DB9; border-radius: 6px; overflow: hidden;
 }
 html.app-failed .win-body { overflow: visible; }
-html.app-failed .win-body.explorer { display: block; }
-html.app-failed .ex-tree { display: none; }
+html.app-failed .win-body.xw-body { display: block; }
+html.app-failed .xv[hidden] { display: block !important; margin-bottom: 16px; }   /* every section, one after another */
+html.app-failed .ex-status { display: none; }
 html.app-failed .tabs, html.app-failed .dialog-btns { display: none; }
 html.app-failed .tab-panel[hidden] { display: block; }   /* show every tab's content */
 html.app-failed h2.sr-only {

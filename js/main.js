@@ -13,11 +13,15 @@
  */
 
 import { APPS } from './apps/registry.js';
+
+/** What the desktop and Start menu list: every app but the Explorer frame itself (its sections are listed). */
+const LAUNCHABLE = APPS.filter((app) => !app.hidden);
 import * as bus from './core/bus.js';
 import { initLang } from './i18n/i18n.js';
 import { playStartupOnFirstGesture } from './audio/sounds.js';
 import * as motion from './shell/motion.js';
 import * as windows from './shell/windowManager.js';
+import * as explorerWindow from './shell/explorerWindow.js';
 import * as desktopIcons from './shell/desktopIcons.js';
 import * as startMenu from './shell/startMenu.js';
 import * as taskbar from './shell/taskbar.js';
@@ -32,28 +36,23 @@ import * as mascot from './shell/mascot.js';
 import * as mascotTips from './shell/mascotTips.js';
 import * as quickLaunch from './shell/quickLaunch.js';
 import * as keyboard from './shell/keyboard.js';
+import * as crispIcons from './ui/crispIcons.js';
 
-import { mount as mountSysProps } from './apps/sysProps.js';
-import { mount as mountDeviceManager } from './apps/deviceManager.js';
-import { mount as mountExplorer } from './apps/explorer.js';
+import { mount as mountWhoami } from './apps/whoami.js';
 import { mount as mountTerminal } from './apps/terminal.js';
 import { mount as mountNotepad } from './apps/notepad.js';
 import { mount as mountRecycleBin } from './apps/recycleBin.js';
-import { mount as mountExperience } from './apps/experience.js';
-import { mount as mountContact } from './apps/contact.js';
+import { mount as mountMail } from './apps/mail.js';
 import { mount as mountDisplayProps } from './apps/displayProps.js';
 
-// App id -> its mount function. Static-content windows (experiencia,
-// educacion, contacto) need none.
+// App id -> its mount function. The portfolio sections (Proyectos, Stack, Experiencia, Educación,
+// Contacto) are views of the Explorer window instead: js/sections/<id>.js, built by explorerWindow.init().
 const MOUNTS = {
-  whoami: mountSysProps,
-  stack: mountDeviceManager,
-  proyectos: mountExplorer,
+  whoami: mountWhoami,
   terminal: mountTerminal,
   readme: mountNotepad,
   papelera: mountRecycleBin,
-  experiencia: mountExperience,
-  contacto: mountContact,
+  mail: mountMail,
   display: mountDisplayProps,
 };
 
@@ -80,11 +79,12 @@ bus.on('window:opened', async ({ id }) => {
 });
 
 // 1. Build the shell (windows, icons, menus, taskbar, tray).
+crispIcons.init();                   // native 16px artwork for icons drawn at 16px (before anything builds icons)
 appearance.init();
 motion.init();
 windows.init(APPS);
-desktopIcons.init(APPS);
-startMenu.init(APPS);
+desktopIcons.init(LAUNCHABLE);
+startMenu.init(LAUNCHABLE);
 taskbar.init();
 quickLaunch.init();
 tray.init();
@@ -97,6 +97,7 @@ balloon.init();
 // 2. Set the language (translates the shell and notifies listeners), then
 //    mount the apps so their rendered text starts in the right language.
 initLang();
+explorerWindow.init(APPS);          // the Explorer window and its section views (after the language: they render text)
 APPS.forEach((app) => { if (MOUNTS[app.id]) MOUNTS[app.id](); });
 
 // 3. Start. The welcome screen (first visit of a session) waits for a click on the user name and plays
@@ -110,7 +111,6 @@ mascotTips.init();
 // Deep links (e.g. /#contacto) open that window; otherwise start on "about me".
 const hash = location.hash.slice(1);
 windows.open(windows.has(hash) ? hash : 'whoami', { quiet: true });
-if (welcome.isRecruiter() && !windows.has(hash)) windows.open('experiencia', { quiet: true });      // the recruiter's summary: about me + experience
 
 // Everything is wired: tell the boot guard in index.html not to show the fallback.
 document.documentElement.classList.add('app-ready');

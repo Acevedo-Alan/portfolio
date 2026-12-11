@@ -22,7 +22,7 @@ export function mount() {
     const columns = dict()['bin-cols'];
 
     const table = `<table class="bin-table"><thead><tr>${columns.map((c) => `<th scope="col">${escapeHTML(c)}</th>`).join('')}</tr></thead>`
-      + `<tbody>${items.map((row) => `<tr>${row.map((cell, i) => `<td>${i === 0 ? icon(fileIcon(cell), 'bin-ico') : ''}${escapeHTML(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      + `<tbody>${items.map((row) => `<tr>${row.map((cell, i) => `<td data-label="${escapeHTML(columns[i])}">${i === 0 ? icon(fileIcon(cell), 'bin-ico') : ''}${escapeHTML(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
     root.innerHTML = `
       <div class="bin-bar">
@@ -36,7 +36,7 @@ export function mount() {
       <div class="bin-status" role="status">${escapeHTML(t('bin-count', { n: emptied ? 0 : items.length }))}</div>`;
 
     translate(root);
-    root.querySelector('[data-bin="empty"]').addEventListener('click', () => { emptied = true; play('ding'); render(); });
+    root.querySelector('[data-bin="empty"]').addEventListener('click', () => { emptied = true; play('recycle'); render(); });
     root.querySelector('[data-bin="restore"]').addEventListener('click', () => { emptied = false; play('restore'); render(); });
   }
 

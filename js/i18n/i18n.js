@@ -44,6 +44,10 @@ export function translate(root = document) {
     const value = d[el.getAttribute('data-i18n-label')];
     if (value !== undefined) { el.setAttribute('aria-label', value); el.title = value; }
   });
+  $$('[data-i18n-placeholder]', root).forEach((el) => {
+    const value = d[el.getAttribute('data-i18n-placeholder')];
+    if (value !== undefined) el.placeholder = value;
+  });
 }
 
 export function setLang(lang) {

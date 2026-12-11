@@ -20,6 +20,9 @@ const FILES = {
   shutdown: 'shutdown.wav',
   logoff: 'logoff.wav',
   critical: 'critical-stop.wav',
+  recycle: 'Windows XP Recycle.wav',
+  print: 'Windows XP Print complete.wav',
+  tada: 'tada.wav',
 };
 
 const cache = {};

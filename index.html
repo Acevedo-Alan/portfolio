@@ -47,6 +47,9 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/desktop.css">
 <link rel="stylesheet" href="css/window.css">
+<link rel="stylesheet" href="css/explorer-chrome.css">
+<link rel="stylesheet" href="css/taskpane.css">
+<link rel="stylesheet" href="css/explorer-window.css">
 <link rel="stylesheet" href="css/taskbar.css">
 <link rel="stylesheet" href="css/mascot.css">
 <link rel="stylesheet" href="css/modal.css">
@@ -58,9 +61,11 @@
 <link rel="stylesheet" href="css/contextmenu.css">
 <link rel="stylesheet" href="css/content.css">
 <link rel="stylesheet" href="css/apps/sysprops.css">
+<link rel="stylesheet" href="css/apps/whoami.css">
 <link rel="stylesheet" href="css/apps/explorer.css">
 <link rel="stylesheet" href="css/apps/experience.css">
 <link rel="stylesheet" href="css/apps/contact.css">
+<link rel="stylesheet" href="css/apps/sobremi.css">
 <link rel="stylesheet" href="css/apps/education.css">
 <link rel="stylesheet" href="css/apps/devmanager.css">
 <link rel="stylesheet" href="css/apps/terminal.css">
@@ -93,7 +98,6 @@
       if (/^(bliss|autumn|azul|moon)$/.test(wp)) root.dataset.wallpaper = wp;
       if (/^(luna|zune)$/.test(th)) root.dataset.theme = th;
     } catch (e) { /* storage unavailable */ }
-    try { if (sessionStorage.getItem('portfolio-profile') === 'recruiter') root.dataset.profile = 'recruiter'; } catch (e) { /* no sessionStorage */ }
     window.addEventListener('error', fail);
     // Show the XP welcome screen once per browser session (skip with ?skip). It needs sessionStorage + http(s).
     try {
@@ -109,8 +113,8 @@
 <a href="#desktop" class="skip-link" data-i18n="skip-link">Saltar al escritorio</a>
 
 <!-- XP welcome screen: the first thing every visitor sees. Shown while <html class="welcome-pending"> (set by the
-     boot guard in <head>); js/shell/welcome.js runs the log-on: pick a user, type the password (or enter as
-     the recruiter), fade to black, then fade in to the desktop with the startup chime. Text is translated like the rest. -->
+     boot guard in <head>); js/shell/welcome.js runs the log-on: a click on the user (no password), fade to black,
+     then fade in to the desktop with the startup chime. Text is translated like the rest. -->
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="ws-title ws-sub">
   <div class="ws-top" aria-hidden="true"></div>
   <div class="ws-main">
@@ -123,24 +127,9 @@
     <div class="ws-right">
       <ul class="ws-users">
         <li class="ws-account">
-          <button type="button" class="ws-user" id="ws-user" aria-expanded="false" aria-controls="ws-pass" data-i18n-label="ws-user-label" aria-label="Iniciar sesión como Alan Acevedo">
+          <button type="button" class="ws-user" id="ws-user" data-i18n-label="ws-user-label" aria-label="Iniciar sesión como Alan Acevedo">
             <span class="ws-tile" aria-hidden="true"></span>
             <span class="ws-who"><span class="ws-name">Alan Acevedo</span><span class="ws-role" data-i18n="ws-admin-sub"></span></span>
-          </button>
-          <form class="ws-pass" id="ws-pass" autocomplete="off" hidden>
-            <label for="ws-pwd" data-i18n="ws-pass-label"></label>
-            <div class="ws-pass-row">
-              <input id="ws-pwd" type="password" autocomplete="off" spellcheck="false" aria-describedby="ws-pass-hint ws-pass-err">
-              <button type="submit" class="ws-go" id="ws-go" data-i18n-label="ws-pass-go" aria-label="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h14M12 5l7 7-7 7"/></svg></button>
-            </div>
-            <p class="ws-pass-hint" id="ws-pass-hint" data-i18n="ws-pass-hint"></p>
-            <p class="ws-pass-err" id="ws-pass-err" role="alert" hidden data-i18n="ws-pass-wrong"></p>
-          </form>
-        </li>
-        <li class="ws-account">
-          <button type="button" class="ws-user" id="ws-guest" data-i18n-label="ws-guest-label" aria-label="Entrar como Reclutador">
-            <span class="ws-tile ws-tile-guest" aria-hidden="true"></span>
-            <span class="ws-who"><span class="ws-name" data-i18n="ws-guest"></span><span class="ws-role" data-i18n="ws-guest-sub"></span></span>
           </button>
         </li>
       </ul>
@@ -176,6 +165,16 @@
   <defs>
   </defs>
 
+  <!-- GitHub and LinkedIn marks, so the two profile links tell apart at a glance (Contacto, Otros sitios).
+       A white disc behind the GitHub mark keeps the cat visible on the dark Zune theme too. -->
+  <symbol id="i-github" viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="7.6" fill="#fff"/>
+    <path fill="#1B1F23" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+  </symbol>
+  <symbol id="i-linkedin" viewBox="0 0 16 16">
+    <rect width="16" height="16" rx="2.4" fill="#0A66C2"/>
+    <path fill="#fff" d="M3 6.2h2.2V13H3zM4.1 2.7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM6.7 6.2h2.1v.95c.35-.6 1.1-1.15 2.25-1.15 2.1 0 2.55 1.3 2.55 3.05V13h-2.2V9.45c0-.85-.15-1.55-1.05-1.55-.95 0-1.45.6-1.45 1.6V13H6.7z"/>
+  </symbol>
   <symbol id="i-flag" viewBox="0 0 32 32">
     <path d="M3 6c4-2 7-2 11 0v9c-4-2-7-2-11 0z" fill="#F35325"/>
     <path d="M16 7c4 2 8 2 12 0v9c-4 2-8 2-12 0z" fill="#81BC06"/>
@@ -239,360 +238,481 @@
   <!-- Desktop icons (filled by main.js) -->
   <nav class="desktop-icons" id="desktop-icons" aria-label="Escritorio"></nav>
 
-  <!-- WHOAMI: classic "System Properties" dialog with tabs -->
+  <!-- WHOAMI: "Sobre mí" as a Windows XP Welcome Center, also the window the desktop opens with.
+       Banner, then a body that scrolls on its own if the window is small: intro + buttons | featured project,
+       and the "where to start" shortcuts. js/apps/whoami.js wires every [data-open] / [data-goto]. -->
   <section id="win-whoami">
-    <div class="win-body sp-body">
-      <h2 class="sr-only">whoami</h2>
-      <div class="tabs" role="tablist" aria-label="whoami">
-        <button type="button" role="tab" id="tab-general" aria-controls="panel-general" data-i18n="sp-tab-general"></button>
-        <button type="button" role="tab" id="tab-tools" aria-controls="panel-tools" data-i18n="sp-tab-tools"></button>
-        <button type="button" role="tab" id="tab-advanced" aria-controls="panel-advanced" data-i18n="sp-tab-advanced"></button>
-      </div>
-      <div class="tab-panels">
-
-        <div role="tabpanel" id="panel-general" class="tab-panel" aria-labelledby="tab-general">
-          <header class="hero">
-            <h1 class="hero-name" aria-label="Alan Acevedo">Alan Acevedo</h1>
-            <div class="hero-role" data-i18n="role">Full Stack Developer — Java/Spring · React</div>
-          </header>
-          <dl class="sp-list">
-            <dt><img class="sp-ico" src="imgs/xp-icons/user-accounts.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="sp-user"></span></dt><dd>Alan Acevedo</dd>
-            <dt><img class="sp-ico" src="imgs/xp-icons/my-computer.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="meta-location-label"></span></dt><dd>Santa Fe, Argentina</dd>
-            <dt><img class="sp-ico" src="imgs/xp-icons/certificate.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="sp-edu"></span></dt><dd><span data-i18n="edu-degree"></span> · IES Santa Fe</dd>
-          </dl>
-          <fieldset class="group">
-            <legend data-i18n="sp-desc"></legend>
-            <p class="hero-bio" data-i18n="bio"></p>
-          </fieldset>
-          <p class="cv-row"><a class="btn-xp cv-btn" href="resume/Alan-Acevedo-CV.pdf" download data-i18n-label="cv-download"><img src="imgs/xp-icons/generic-document.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="cv-download"></span></a></p>
+    <div class="win-body wc-body">
+      <header class="wc-banner">
+        <div class="wc-avatar" role="img" aria-label="Alan Acevedo"></div>
+        <div class="wc-id">
+          <h1 class="wc-name">Alan Acevedo</h1>
+          <p class="wc-role" data-i18n="wc-role"></p>
+          <p class="wc-line" data-i18n="wc-line"></p>
         </div>
+      </header>
 
-        <div role="tabpanel" id="panel-tools" class="tab-panel" aria-labelledby="tab-tools" hidden>
-          <fieldset class="group">
-            <legend data-i18n="sp-tools-design"></legend>
-            <ul class="sp-checks"><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="figma"><span class="sp-box" aria-hidden="true"></span>Figma</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="jira"><span class="sp-box" aria-hidden="true"></span>Jira</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="scrum"><span class="sp-box" aria-hidden="true"></span>Scrum</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="postman"><span class="sp-box" aria-hidden="true"></span>Postman</div></li></ul>
-          </fieldset>
-          <fieldset class="group">
-            <legend data-i18n="sp-tools-data"></legend>
-            <ul class="sp-checks"><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="postgresql"><span class="sp-box" aria-hidden="true"></span>PostgreSQL</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="mysql"><span class="sp-box" aria-hidden="true"></span>MySQL</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="mysql-workbench"><span class="sp-box" aria-hidden="true"></span>MySQL Workbench</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="dbeaver"><span class="sp-box" aria-hidden="true"></span>DBeaver</div></li></ul>
-          </fieldset>
-          <fieldset class="group">
-            <legend data-i18n="sp-tools-infra"></legend>
-            <ul class="sp-checks"><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="git"><span class="sp-box" aria-hidden="true"></span>Git</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="github"><span class="sp-box" aria-hidden="true"></span>GitHub</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="cicd"><span class="sp-box" aria-hidden="true"></span>CI/CD</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="docker"><span class="sp-box" aria-hidden="true"></span>Docker</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true" tabindex="0" data-tool="nginx"><span class="sp-box" aria-hidden="true"></span>Nginx</div></li></ul>
-          </fieldset>
-          <fieldset class="group sp-desc-group">
-            <legend data-i18n="sp-desc"></legend>
-            <div class="sp-desc" id="sp-tool-desc" role="status" aria-live="polite"></div>
+      <div class="wc-scroll">
+        <div class="wc-main">
+          <div class="wc-intro">
+            <p class="wc-text" data-i18n="wc-intro"></p>
+            <div class="wc-btns">
+              <button type="button" class="btn-xp wc-btn" data-open="proyectos"><img src="imgs/xp-icons/my-documents.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="wc-btn-projects"></span></button>
+              <button type="button" class="btn-xp wc-btn" data-open="cv"><img src="imgs/xp-icons/generic-document.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="wc-btn-cv"></span></button>
+              <button type="button" class="btn-xp wc-btn" data-open="contacto"><img src="imgs/xp-icons/email.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="wc-btn-contact"></span></button>
+            </div>
+          </div>
+
+          <fieldset class="group wc-featured">
+            <legend data-i18n="wc-featured"></legend>
+            <p class="wc-feat-title"><img src="imgs/xp-icons/star.png" alt="" aria-hidden="true" draggable="false"><b>Pijama Party Santa Fe</b></p>
+            <p class="wc-feat-desc" data-i18n="wc-feat-desc"></p>
+            <p class="wc-feat-meta" data-i18n="wc-feat-meta"></p>
+            <dl class="wc-facts">
+              <div class="wc-fact"><dt data-i18n="wc-fact1-v"></dt><dd data-i18n="wc-fact1-l"></dd></div>
+              <div class="wc-fact"><dt>MercadoPago</dt><dd data-i18n="wc-fact2-l"></dd></div>
+            </dl>
+            <p class="wc-links">
+              <button type="button" class="wc-link" data-goto="proyectos" data-sub="Pijama-Party" data-i18n="wc-details"></button>
+              <a class="wc-link" href="https://github.com/Acevedo-Alan/PijamaParty" target="_blank" rel="noopener" data-i18n="wc-repo"></a>
+            </p>
           </fieldset>
         </div>
 
-        <div role="tabpanel" id="panel-advanced" class="tab-panel" aria-labelledby="tab-advanced" hidden>
-          <fieldset class="group">
-            <legend data-i18n="sp-highlights"></legend>
-            <ul class="exp-bullets" data-i18n-list="sp-highlights-list"></ul>
-          </fieldset>
-          <fieldset class="group">
-            <legend data-i18n="sp-skills"></legend>
-            <ul class="sp-checks"><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true"><span class="sp-box" aria-hidden="true"></span>Spring Security · JWT · 2FA/OTP</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true"><span class="sp-box" aria-hidden="true"></span>PostgreSQL RLS</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true"><span class="sp-box" aria-hidden="true"></span>Server-Sent Events</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true"><span class="sp-box" aria-hidden="true"></span>PWA offline-first</div></li><li><div class="sp-check" role="checkbox" aria-checked="true" aria-readonly="true"><span class="sp-box" aria-hidden="true"></span>React · TypeScript</div></li></ul>
-          </fieldset>
-        </div>
-
-      </div>
-      <div class="dialog-btns">
-        <button type="button" class="btn-xp principal-d" data-dlg="ok" data-i18n="btn-ok"></button>
-        <button type="button" class="btn-xp" data-dlg="cancel" data-i18n="btn-cancel"></button>
-        <button type="button" class="btn-xp" disabled data-i18n="btn-apply"></button>
+        <section class="wc-start" aria-labelledby="wc-start-h">
+          <h2 class="wc-start-h" id="wc-start-h" data-i18n="wc-start"></h2>
+          <ul class="wc-grid">
+            <li><button type="button" class="wc-tile" data-open="proyectos"><img src="imgs/xp-icons/my-documents.png" alt="" aria-hidden="true" draggable="false"><span><b data-i18n="path-proyectos"></b><small data-i18n="wc-go-proyectos"></small></span></button></li>
+            <li><button type="button" class="wc-tile" data-open="experiencia"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span><b data-i18n="path-experiencia"></b><small data-i18n="wc-go-experiencia"></small></span></button></li>
+            <li><button type="button" class="wc-tile" data-open="stack"><img src="imgs/xp-icons/computer-management.png" alt="" aria-hidden="true" draggable="false"><span><b data-i18n="path-stack"></b><small data-i18n="wc-go-stack"></small></span></button></li>
+            <li><button type="button" class="wc-tile" data-open="educacion"><img src="imgs/xp-icons/certificate.png" alt="" aria-hidden="true" draggable="false"><span><b data-i18n="path-educacion"></b><small data-i18n="wc-go-educacion"></small></span></button></li>
+            <li><button type="button" class="wc-tile" data-open="contacto"><img src="imgs/xp-icons/email.png" alt="" aria-hidden="true" draggable="false"><span><b data-i18n="path-contacto"></b><small data-i18n="wc-go-contacto"></small></span></button></li>
+            <li><button type="button" class="wc-tile" data-open="cv"><img src="imgs/xp-icons/generic-document.png" alt="" aria-hidden="true" draggable="false"><span><b>CV.pdf</b><small data-i18n="wc-go-cv"></small></span></button></li>
+          </ul>
+        </section>
       </div>
     </div>
   </section>
 
-  <!-- STACK -->
-  <section id="win-stack">
-    <div class="win-body">
-      <h2 class="sr-only">stack</h2>
-      <p class="box-subtitle" data-i18n="box-stack-subtitle"></p>
-      <!-- Device Manager style tree: native <details> keeps it keyboard- and
-           screen-reader-friendly with no extra ARIA. -->
-      <div class="dm-bar">
-        <button type="button" class="btn-xp" id="dm-expand" data-i18n="dm-expand"></button>
-        <button type="button" class="btn-xp" id="dm-collapse" data-i18n="dm-collapse"></button>
-      </div>
-      <div class="dm" id="dm">
-        <div class="dm-root"><img class="dm-ico" src="imgs/xp-icons/my-computer.png" alt="" aria-hidden="true" draggable="false">ALAN-PC</div>
-        <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/internet-explorer-6.png" alt="" aria-hidden="true" draggable="false">frontend</summary><ul>
-          <li><b>React</b></li><li><b>Angular</b></li><li>HTML5</li><li>CSS3</li><li>Tailwind CSS</li><li>Bootstrap</li><li>PWA</li><li>IndexedDB</li>
-        </ul></details>
-        <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/internet-information-services-6.png" alt="" aria-hidden="true" draggable="false">backend</summary><ul>
-          <li><b>Java</b></li><li><b>Spring Boot</b></li><li><b>Spring Security</b></li><li>Node.js</li><li>JWT</li><li><b>REST APIs</b></li><li><b>Server-Sent Events</b></li><li>HMAC / Session Security</li><li>Rate Limiting</li>
-        </ul></details>
-        <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/mobile-device.png" alt="" aria-hidden="true" draggable="false">mobile</summary><ul><li>React Native</li><li>Figma</li></ul></details>
-        <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/odbc-data-sources.png" alt="" aria-hidden="true" draggable="false">data</summary><ul><li>PostgreSQL</li><li>MySQL</li><li>MySQL Workbench</li><li>DBeaver</li></ul></details>
-        <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/checklist.png" alt="" aria-hidden="true" draggable="false">testing</summary><ul><li>JUnit 5</li><li>Mockito</li></ul></details>
-        <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false">tools</summary><ul><li>Git</li><li>GitHub</li><li>CI/CD</li><li>Docker</li><li>Nginx</li><li>Postman</li><li>Jira</li><li>Scrum</li></ul></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- EXPERIENCIA -->
-  <section id="win-experiencia">
-    <!-- "Add or Remove Programs" pattern: a white list with grey stripes; a click expands the entry (accordion).
-         The toolbar above the address bar is built by windowManager (registry flag "toolbar"); js/apps/experience.js wires it. -->
-    <div class="win-body exp-body">
-      <h2 class="sr-only">experiencia</h2>
-      <p class="exp-caption" data-i18n="box-experiencia-subtitle"></p>
-      <ul class="exp-list" data-view="details">
-      <li class="exp-row" data-folder="Pijama-Party">
-        <h3 class="exp-h">
-          <button type="button" class="exp-toggle" id="exp-b-pijama" aria-expanded="false" aria-controls="exp-p-pijama">
-            <span class="exp-pm" aria-hidden="true"></span>
-            <img class="exp-ico" src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false">
-            <span class="exp-name"><span class="exp-title">Pijama Party — <span data-i18n="pijamax-title"></span></span><span class="exp-sub"><span data-i18n="pijamax-org"></span></span></span>
-            <span class="exp-tag" data-i18n="pijamax-tag"></span>
-          </button>
-        </h3>
-        <div class="exp-panel" id="exp-p-pijama" role="region" aria-labelledby="exp-b-pijama" hidden>
-          <dl class="exp-fields">
-            <dt data-i18n="exp-org"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span><span data-i18n="pijamax-org"></span></span></div></dd>
-            <dt data-i18n="exp-tech"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false"><span>Java 21, Spring Boot, PostgreSQL, Flyway, React 19, TypeScript, Tailwind CSS 4, Radix UI, MercadoPago, Docker, Caddy, Playwright</span></div></dd>
-          </dl>
-          <ul class="exp-bullets" data-i18n-list="pijamax-bullets"></ul>
-        </div>
-      </li>
-      <li class="exp-row" data-folder="RDAM">
-        <h3 class="exp-h">
-          <button type="button" class="exp-toggle" id="exp-b-rdam" aria-expanded="false" aria-controls="exp-p-rdam">
-            <span class="exp-pm" aria-hidden="true"></span>
-            <img class="exp-ico" src="imgs/xp-icons/certificate.png" alt="" aria-hidden="true" draggable="false">
-            <span class="exp-name"><span class="exp-title">RDAM — <span data-i18n="rdam-title"></span></span><span class="exp-sub">Poder Judicial de Santa Fe · Campus 2026 · i2T Software Factory</span></span>
-            <span class="exp-tag" data-i18n="rdam-tag"></span>
-          </button>
-        </h3>
-        <div class="exp-panel" id="exp-p-rdam" role="region" aria-labelledby="exp-b-rdam" hidden>
-          <dl class="exp-fields">
-            <dt data-i18n="exp-org"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span>Poder Judicial de Santa Fe · Campus 2026 · i2T Software Factory</span></div></dd>
-            <dt data-i18n="exp-tech"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false"><span>Java 17, Spring Boot 3, Spring Security 6, JWT · 2FA/OTP, PostgreSQL + RLS, React 18, Material UI, Tailwind CSS, Docker</span></div></dd>
-          </dl>
-          <ul class="exp-bullets" data-i18n-list="rdam-bullets"></ul>
-        </div>
-      </li>
-      <li class="exp-row" data-folder="DOMUS+">
-        <h3 class="exp-h">
-          <button type="button" class="exp-toggle" id="exp-b-domus" aria-expanded="false" aria-controls="exp-p-domus">
-            <span class="exp-pm" aria-hidden="true"></span>
-            <img class="exp-ico" src="imgs/xp-icons/mobile-device.png" alt="" aria-hidden="true" draggable="false">
-            <span class="exp-name"><span class="exp-title">DOMUS+ — <span data-i18n="domus-title"></span></span><span class="exp-sub"><span data-i18n="domus-org"></span></span></span>
-            <span class="exp-tag" data-i18n="domus-tag"></span>
-          </button>
-        </h3>
-        <div class="exp-panel" id="exp-p-domus" role="region" aria-labelledby="exp-b-domus" hidden>
-          <dl class="exp-fields">
-            <dt data-i18n="exp-org"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span><span data-i18n="domus-org"></span></span></div></dd>
-            <dt data-i18n="exp-tech"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false"><span>React Native, TypeScript, Node.js, MySQL, Figma, Jira · Scrum</span></div></dd>
-          </dl>
-          <ul class="exp-bullets" data-i18n-list="domus-bullets"></ul>
-        </div>
-      </li>
-      <li class="exp-row" data-folder="Turnos-Medicos">
-        <h3 class="exp-h">
-          <button type="button" class="exp-toggle" id="exp-b-clinica" aria-expanded="false" aria-controls="exp-p-clinica">
-            <span class="exp-pm" aria-hidden="true"></span>
-            <img class="exp-ico" src="imgs/xp-icons/checklist.png" alt="" aria-hidden="true" draggable="false">
-            <span class="exp-name"><span class="exp-title"><span data-i18n="clinica-title"></span></span><span class="exp-sub"><span data-i18n="clinica-org"></span></span></span>
-            <span class="exp-tag" data-i18n="clinica-tag"></span>
-          </button>
-        </h3>
-        <div class="exp-panel" id="exp-p-clinica" role="region" aria-labelledby="exp-b-clinica" hidden>
-          <dl class="exp-fields">
-            <dt data-i18n="exp-org"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span><span data-i18n="clinica-org"></span></span></div></dd>
-            <dt data-i18n="exp-tech"></dt>
-            <dd><div class="exp-field"><img src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false"><span>Node.js, Express, MySQL, JWT</span></div></dd>
-          </dl>
-          <ul class="exp-bullets" data-i18n-list="clinica-bullets"></ul>
-        </div>
-      </li>
-      </ul>
-      <div class="exp-status" role="status" aria-live="polite"><span id="exp-status-text"></span></div>
-    </div>
-  </section>
-
-  <!-- PROYECTOS -->
-  <section id="win-proyectos">
-    <!-- Explorer layout: folder tree on the left, "files" (case studies) on the right -->
-    <div class="win-body explorer">
-      <nav class="ex-tree" aria-label="Carpetas / Folders">
-        <h3 data-i18n="ex-folders"></h3>
-        <ul>
-          <li>
-            <button type="button" class="ex-node active" data-proj="all" aria-current="true"><img src="imgs/xp-icons/folder-opened.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="box-proyectos"></span></button>
-            <ul>
-              <li><button type="button" class="ex-node" data-proj="hexa"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>HEXA</span></button></li>
-              <li><button type="button" class="ex-node" data-proj="pijama"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>Pijama Party</span></button></li>
-              <li><button type="button" class="ex-node" data-proj="rdam"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>RDAM</span></button></li>
-              <li><button type="button" class="ex-node" data-proj="domus"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>DOMUS+</span></button></li>
-              <li><button type="button" class="ex-node" data-proj="lana"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>Lana &amp; Lino</span></button></li>
-            </ul>
-          </li>
-        </ul>
-      </nav>
-      <div class="ex-main">
-      <h2 class="sr-only">proyectos</h2>
-      <p class="box-subtitle" data-i18n="box-proyectos-subtitle"></p>
-
-      <div class="proj-card featured" data-proj="hexa">
-        <div class="proj-head">
-          <h3 class="proj-name"><span class="hexa-wave" aria-hidden="true"><span>H</span><span>E</span><span>X</span><span>A</span></span><span class="sr-only">HEXA</span> — Color Match Challenge</h3>
-          <div class="proj-links">
-            <a href="https://github.com/Acevedo-Alan/hex" target="_blank" rel="noopener" title="Reemplazar con la URL real del repo">[code]</a>
+  <!-- EXPLORER: the portfolio's sections as views of ONE Windows Explorer window, browsed in place (js/shell/explorerWindow.js).
+       The title bar, the Explorer header and the blue task pane are added by JS; each .xv is a section, wired by js/sections/<id>.js. -->
+  <section id="win-explorer">
+    <div class="win-body xw-body">
+      <div class="xw-views">
+        <!-- Sobre mí: profile header + Perfil / Cómo trabajo / Idiomas GroupBoxes (js/sections/sobremi.js).
+             Not the "Bienvenido" start window (#win-whoami), which stays as it is. -->
+        <div class="xv ab-body" data-section="sobremi" hidden>
+          <h2 class="sr-only" data-i18n="path-sobremi">Sobre mí</h2>
+          <div class="ab-wrap">
+            <div class="ab-head">
+              <img class="ab-avatar" src="imgs/xp-tiles/duck.jpg" alt="" width="72" height="72" draggable="false">
+              <div class="ab-id">
+                <h3 class="ab-name">Alan Acevedo</h3>
+                <dl class="ab-kv">
+                  <dt data-i18n="sm-k-owner">Registrado a:</dt><dd>Alan Joel Acevedo</dd>
+                  <dt data-i18n="sm-k-title">Título:</dt><dd data-i18n="sm-v-title"></dd>
+                  <dt data-i18n="sm-k-role">Rol:</dt><dd data-i18n="sm-v-role"></dd>
+                  <dt data-i18n="sm-k-place">Ubicación:</dt><dd>Santa Fe, Argentina</dd>
+                </dl>
+              </div>
+            </div>
+            <fieldset class="group ab-group">
+              <legend data-i18n="sm-profile">Perfil</legend>
+              <p data-i18n="sm-profile-text"></p>
+            </fieldset>
+            <fieldset class="group ab-group">
+              <legend data-i18n="sm-how">Cómo trabajo</legend>
+              <ol class="ab-how">
+                <li><b data-i18n="sm-how1-t"></b><span data-i18n="sm-how1"></span></li>
+                <li><b data-i18n="sm-how2-t"></b><span data-i18n="sm-how2"></span></li>
+                <li><b data-i18n="sm-how3-t"></b><span data-i18n="sm-how3"></span></li>
+              </ol>
+            </fieldset>
+            <fieldset class="group ab-group">
+              <legend data-i18n="sm-langs">Idiomas</legend>
+              <dl class="ab-langs">
+                <div class="xp-cell"><dt data-i18n="sm-lang-es"></dt><dd data-i18n="sm-lang-es-v"></dd></div>
+                <div class="xp-cell"><dt data-i18n="sm-lang-en"></dt><dd data-i18n="sm-lang-en-v"></dd></div>
+              </dl>
+            </fieldset>
           </div>
         </div>
-        <p class="proj-desc" data-i18n="hexa-desc"></p>
-        <ul class="proj-bullets" data-i18n-list="hexa-bullets"></ul>
-        <div class="chip-row">
-          <span class="chip">Java 21</span><span class="chip">Spring Boot 4</span><span class="chip">PostgreSQL</span>
-          <span class="chip">Server-Sent Events</span><span class="chip">React 19</span><span class="chip">TypeScript</span>
-          <span class="chip">Vite</span><span class="chip">Tailwind CSS</span><span class="chip">IndexedDB</span><span class="chip">PWA</span>
-        </div>
-      </div>
+        <!-- Proyectos: a table of projects + the sheet of the selected one (js/sections/proyectos.js). -->
+        <div class="xv ex-view" data-section="proyectos" hidden>
+          <div class="ex-main">
+            <h2 class="sr-only">proyectos</h2>
+            <div class="ex-list">
+              <table class="ex-table" aria-describedby="xw-status-left">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="ex-col-name"></th>
+                    <th scope="col" data-i18n="ex-col-type"></th>
+                    <th scope="col" data-i18n="ex-col-year"></th>
+                    <th scope="col" data-i18n="ex-col-context"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-proj="pijama" data-folder="Pijama-Party"><td class="ex-name"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>Pijama Party Santa Fe</span><img class="ex-star" src="imgs/xp-icons/star.png" draggable="false" role="img" data-i18n-label="ex-featured"></td><td data-i18n="pijama-type"></td><td>2026</td><td data-i18n="pijama-context"></td></tr>
+                  <tr data-proj="hexa" data-folder="HEXA"><td class="ex-name"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>HEXA</span></td><td data-i18n="hexa-type"></td><td>2026</td><td data-i18n="hexa-context"></td></tr>
+                  <tr data-proj="rdam" data-folder="RDAM"><td class="ex-name"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>RDAM</span></td><td data-i18n="rdam-type"></td><td>2026</td><td data-i18n="rdam-context"></td></tr>
+                  <tr data-proj="domus" data-folder="DOMUS+"><td class="ex-name"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>DOMUS+</span></td><td data-i18n="domus-type"></td><td>2025–2026</td><td data-i18n="domus-context"></td></tr>
+                  <tr data-proj="lana" data-folder="Lana-y-Lino"><td class="ex-name"><img src="imgs/xp-icons/folder-closed.png" alt="" aria-hidden="true" draggable="false"><span>Lana &amp; Lino</span></td><td data-i18n="lana-type"></td><td>2026</td><td data-i18n="lana-context"></td></tr>
+                </tbody>
+              </table>
+            </div>
 
-      <div class="proj-card" data-proj="pijama">
-        <div class="proj-head">
-          <h3 class="proj-name">Pijama Party — E-commerce</h3>
-          <div class="proj-links">
-            <a href="https://github.com/Acevedo-Alan/PijamaParty" target="_blank" rel="noopener">[code]</a>
+            <div class="ex-detail" id="ex-detail">
+              <p class="ex-folder-hint" data-i18n="ex-folder-hint"></p>
+
+              <article class="proj-card featured" data-proj="pijama">
+                <div class="proj-head">
+                  <h3 class="proj-name">Pijama Party Santa Fe — E-commerce</h3>
+                  <div class="proj-links"><a href="https://github.com/Acevedo-Alan/PijamaParty" target="_blank" rel="noopener"><span data-i18n="ex-repo"></span> ↗</a></div>
+                </div>
+                <p class="proj-desc" data-i18n="pijama-desc"></p>
+                <dl class="ex-facts">
+                  <dt data-i18n="ex-f-arch"></dt><dd data-i18n="pijama-arch"></dd>
+                  <dt data-i18n="ex-f-role"></dt><dd data-i18n="pijama-role"></dd>
+                </dl>
+                <h4 class="ex-sub" data-i18n="ex-f-decisions"></h4>
+                <ul class="proj-bullets" data-i18n-list="pijama-bullets"></ul>
+                <h4 class="ex-sub" data-i18n="ex-f-stack"></h4>
+                <div class="chip-row">
+                  <span class="chip">Java 21</span><span class="chip">Spring Boot</span><span class="chip">PostgreSQL</span><span class="chip">Flyway</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Tailwind CSS 4</span><span class="chip">Radix UI</span><span class="chip">MercadoPago</span><span class="chip">Docker</span><span class="chip">Caddy</span><span class="chip">Playwright</span><span class="chip">Testcontainers</span><span class="chip">k6</span>
+                </div>
+              </article>
+
+              <article class="proj-card" data-proj="hexa" data-demo="https://play-hexa.vercel.app/" data-shot="imgs/projects/hexa.png">
+                <div class="proj-head">
+                  <h3 class="proj-name"><span class="hexa-wave" aria-hidden="true"><span>H</span><span>E</span><span>X</span><span>A</span></span><span class="sr-only">HEXA</span> — Color Match Challenge</h3>
+                  <div class="proj-links"><a href="https://github.com/Acevedo-Alan/hex" target="_blank" rel="noopener"><span data-i18n="ex-repo"></span> ↗</a></div>
+                </div>
+                <p class="proj-desc" data-i18n="hexa-desc"></p>
+                <dl class="ex-facts">
+                  <dt data-i18n="ex-f-arch"></dt><dd data-i18n="hexa-arch"></dd>
+                  <dt data-i18n="ex-f-role"></dt><dd data-i18n="hexa-role"></dd>
+                </dl>
+                <h4 class="ex-sub" data-i18n="ex-f-decisions"></h4>
+                <ul class="proj-bullets" data-i18n-list="hexa-bullets"></ul>
+                <h4 class="ex-sub" data-i18n="ex-f-stack"></h4>
+                <div class="chip-row">
+                  <span class="chip">Java 21</span><span class="chip">Spring Boot 4</span><span class="chip">PostgreSQL</span><span class="chip">Server-Sent Events</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">Tailwind CSS</span><span class="chip">IndexedDB</span><span class="chip">PWA</span>
+                </div>
+              </article>
+
+              <article class="proj-card" data-proj="rdam">
+                <div class="proj-head">
+                  <h3 class="proj-name">RDAM — Certificados digitales</h3>
+                </div>
+                <p class="proj-desc" data-i18n="rdam-desc"></p>
+                <dl class="ex-facts">
+                  <dt data-i18n="ex-f-arch"></dt><dd data-i18n="rdam-arch"></dd>
+                  <dt data-i18n="ex-f-role"></dt><dd data-i18n="rdam-role"></dd>
+                </dl>
+                <h4 class="ex-sub" data-i18n="ex-f-decisions"></h4>
+                <ul class="proj-bullets" data-i18n-list="rdam-bullets"></ul>
+                <h4 class="ex-sub" data-i18n="ex-f-stack"></h4>
+                <div class="chip-row">
+                  <span class="chip">Java 17</span><span class="chip">Spring Boot 3</span><span class="chip">Spring Security 6</span><span class="chip">JWT</span><span class="chip">PostgreSQL</span><span class="chip">React 18</span><span class="chip">Material UI</span><span class="chip">Tailwind CSS</span><span class="chip">TanStack Query</span><span class="chip">Docker</span><span class="chip">Nginx</span>
+                </div>
+              </article>
+
+              <article class="proj-card" data-proj="domus">
+                <div class="proj-head">
+                  <h3 class="proj-name">DOMUS+ — Salud familiar</h3>
+                  <div class="proj-links"><a href="https://github.com/Acevedo-Alan/DOMUS-Plus" target="_blank" rel="noopener"><span data-i18n="ex-repo"></span> ↗</a></div>
+                </div>
+                <p class="proj-desc" data-i18n="domus-desc"></p>
+                <dl class="ex-facts">
+                  <dt data-i18n="ex-f-arch"></dt><dd data-i18n="domus-arch"></dd>
+                  <dt data-i18n="ex-f-role"></dt><dd data-i18n="domus-role"></dd>
+                </dl>
+                <h4 class="ex-sub" data-i18n="ex-f-decisions"></h4>
+                <ul class="proj-bullets" data-i18n-list="domus-bullets"></ul>
+                <h4 class="ex-sub" data-i18n="ex-f-stack"></h4>
+                <div class="chip-row">
+                  <span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">JWT</span><span class="chip">Docker Compose</span><span class="chip">GitHub Actions</span><span class="chip">Figma</span>
+                </div>
+              </article>
+
+              <article class="proj-card" data-proj="lana" data-demo="https://lana-y-lino.alancevedo27.workers.dev/" data-shot="imgs/projects/lana-y-lino.jpg">
+                <div class="proj-head">
+                  <h3 class="proj-name">Lana &amp; Lino — Tienda de indumentaria</h3>
+                  <div class="proj-links"><a href="https://github.com/Acevedo-Alan/Lana-y-Lino" target="_blank" rel="noopener"><span data-i18n="ex-repo"></span> ↗</a></div>
+                </div>
+                <p class="proj-desc" data-i18n="lana-desc"></p>
+                <dl class="ex-facts">
+                  <dt data-i18n="ex-f-arch"></dt><dd data-i18n="lana-arch"></dd>
+                  <dt data-i18n="ex-f-role"></dt><dd data-i18n="lana-role"></dd>
+                </dl>
+                <h4 class="ex-sub" data-i18n="ex-f-decisions"></h4>
+                <ul class="proj-bullets" data-i18n-list="lana-bullets"></ul>
+                <h4 class="ex-sub" data-i18n="ex-f-stack"></h4>
+                <div class="chip-row">
+                  <span class="chip">JavaScript</span><span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">Canvas API</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">JWT</span><span class="chip">MySQL</span><span class="chip">TiDB Cloud</span><span class="chip">Render</span><span class="chip">Cloudflare</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Stack: Device Manager tree | 3D splitter | Properties / Uso; stacks below ~560px (js/sections/stack.js). Copy: use-<slug>. -->
+        <div class="xv dm-body" data-section="stack" hidden>
+          <h2 class="sr-only">stack</h2>
+          <div class="dm-split">
+            <div class="dm-left">
+              <!-- Device Manager style tree: native <details> keeps it keyboard- and
+                   screen-reader-friendly with no extra ARIA. -->
+              <div class="dm-bar">
+                <button type="button" class="btn-xp" id="dm-expand" data-i18n="dm-expand"></button>
+                <button type="button" class="btn-xp" id="dm-collapse" data-i18n="dm-collapse"></button>
+              </div>
+              <div class="dm" id="dm">
+                <div class="dm-root"><img class="dm-ico" src="imgs/xp-icons/my-computer.png" alt="" aria-hidden="true" draggable="false">ALAN-PC</div>
+                <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/internet-explorer-6.png" alt="" aria-hidden="true" draggable="false">frontend</summary><ul>
+                  <li><b>React</b></li><li><b>TypeScript</b></li><li>HTML5</li><li>CSS3</li><li>Tailwind CSS</li><li>PWA</li><li>IndexedDB</li>
+                </ul></details>
+                <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/internet-information-services-6.png" alt="" aria-hidden="true" draggable="false">backend</summary><ul>
+                  <li><b>Java</b></li><li><b>Spring Boot</b></li><li><b>Spring Security</b></li><li>Node.js</li><li>Express</li><li>JWT</li><li><b>REST APIs</b></li><li><b>Server-Sent Events</b></li><li>HMAC / Session Security</li><li>Rate Limiting</li>
+                </ul></details>
+                <details class="dm-cat"><summary><img class="dm-ico" src="imgs/xp-icons/mobile-device.png" alt="" aria-hidden="true" draggable="false">mobile</summary><ul><li>React Native</li><li>Figma</li></ul></details>
+                <details class="dm-cat" open><summary><img class="dm-ico" src="imgs/xp-icons/odbc-data-sources.png" alt="" aria-hidden="true" draggable="false">data</summary><ul><li><b>PostgreSQL</b></li><li>MySQL</li><li>MySQL Workbench</li><li>DBeaver</li></ul></details>
+                <details class="dm-cat"><summary><img class="dm-ico" src="imgs/xp-icons/checklist.png" alt="" aria-hidden="true" draggable="false">testing</summary><ul><li>JUnit 5</li><li>Testcontainers</li><li>Playwright</li><li>k6</li></ul></details>
+                <details class="dm-cat"><summary><img class="dm-ico" src="imgs/xp-icons/services.png" alt="" aria-hidden="true" draggable="false">tools</summary><ul><li>Git</li><li>GitHub</li><li>CI/CD</li><li><b>Docker</b></li><li>Nginx</li><li>Postman</li><li>Jira</li><li>Scrum</li></ul></details>
+              </div>
+            </div>
+            <div class="dm-divider" aria-hidden="true"></div>
+            <div class="dm-right">
+              <fieldset class="group dm-props">
+                <legend data-i18n="dm-props-legend"></legend>
+                <div class="dm-props-head">
+                  <img class="dm-ico" id="dm-props-ico" src="imgs/xp-icons/my-computer.png" alt="" aria-hidden="true" draggable="false">
+                  <b id="dm-props-name">ALAN-PC</b>
+                  <span class="dm-props-type" id="dm-props-type"></span>
+                </div>
+                <div class="dm-props-box" id="dm-props-box" role="status" aria-live="polite"></div>
+              </fieldset>
+            </div>
           </div>
         </div>
-        <p class="proj-desc" data-i18n="pijama-desc"></p>
-        <ul class="proj-bullets" data-i18n-list="pijama-bullets"></ul>
-        <div class="chip-row">
-          <span class="chip">Java 21</span><span class="chip">Spring Boot</span><span class="chip">PostgreSQL</span><span class="chip">Flyway</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Tailwind CSS 4</span><span class="chip">Radix UI</span><span class="chip">MercadoPago</span><span class="chip">Docker</span><span class="chip">Caddy</span><span class="chip">Playwright</span>
-        </div>
-      </div>
 
-      <div class="proj-card" data-proj="rdam">
-        <div class="proj-head">
-          <h3 class="proj-name">RDAM — Certificados digitales</h3>
-        </div>
-        <p class="proj-desc" data-i18n="rdam-desc"></p>
-        <ul class="proj-bullets" data-i18n-list="rdam-bullets"></ul>
-        <div class="chip-row">
-          <span class="chip">Java 17</span><span class="chip">Spring Boot 3</span><span class="chip">Spring Security 6</span><span class="chip">JWT</span><span class="chip">PostgreSQL</span><span class="chip">React 18</span><span class="chip">Material UI</span><span class="chip">Tailwind CSS</span><span class="chip">TanStack Query</span><span class="chip">Docker</span><span class="chip">Nginx</span>
-        </div>
-      </div>
-
-      <div class="proj-card" data-proj="domus">
-        <div class="proj-head">
-          <h3 class="proj-name">DOMUS+ — Salud familiar</h3>
-          <div class="proj-links">
-            <a href="https://github.com/Acevedo-Alan/DOMUS-Plus" target="_blank" rel="noopener">[code]</a>
+        <!-- Experiencia: ListView above a splitter and the Properties box of the selection (js/sections/experiencia.js). -->
+        <div class="xv xp-body" data-section="experiencia" hidden>
+          <div class="ex-main">
+            <h2 class="sr-only">experiencia</h2>
+            <div class="ex-list">
+              <table class="ex-table xp-table" aria-describedby="xw-status-left">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="xp-col-role"></th>
+                    <th scope="col" data-i18n="xp-col-org"></th>
+                    <th scope="col" data-i18n="xp-col-period"></th>
+                    <th scope="col" data-i18n="xp-col-state"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-exp="pijama" data-folder="Pijama-Party"><td class="ex-name"><img src="imgs/xp-icons/briefcase.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-pijama-name"></span></td><td data-i18n="xp-pijama-org"></td><td data-i18n="xp-pijama-period"></td><td data-i18n="xp-pijama-state"></td></tr>
+                  <tr data-exp="rdam" data-folder="RDAM"><td class="ex-name"><img src="imgs/xp-icons/certificate.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-rdam-name"></span></td><td data-i18n="xp-rdam-org"></td><td data-i18n="xp-rdam-period"></td><td data-i18n="xp-rdam-state"></td></tr>
+                  <tr data-exp="domus" data-folder="DOMUS+"><td class="ex-name"><img src="imgs/xp-icons/mobile-device.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-domus-name"></span></td><td data-i18n="xp-domus-org"></td><td data-i18n="xp-domus-period"></td><td data-i18n="xp-domus-state"></td></tr>
+                  <tr data-exp="clinica" data-folder="Turnos-Medicos"><td class="ex-name"><img src="imgs/xp-icons/checklist.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-clinica-name"></span></td><td data-i18n="xp-clinica-org"></td><td data-i18n="xp-clinica-period"></td><td data-i18n="xp-clinica-state"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="xp-split" aria-hidden="true"></div>
+            <div class="xp-detail" id="xp-detail">
+              <fieldset class="group xp-props" data-exp="pijama" aria-labelledby="xp-l-pijama">
+                <legend id="xp-l-pijama" data-i18n="xp-pijama-name"></legend>
+                <dl class="xp-cells">
+                  <div class="xp-cell"><dt data-i18n="xpf-arch"></dt><dd data-i18n="xp-pijama-arch"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-testing"></dt><dd data-i18n="xp-pijama-testing"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-deploy"></dt><dd data-i18n="xp-pijama-deploy"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-role"></dt><dd data-i18n="xp-pijama-role"></dd></div>
+                </dl>
+                <h4 class="xp-sub" data-i18n="xp-achievements"></h4>
+                <ul class="exp-bullets" data-i18n-list="pijamax-bullets"></ul>
+                <div class="xp-actions"><a class="btn-xp xp-action" href="https://github.com/Acevedo-Alan/PijamaParty" target="_blank" rel="noopener"><img src="imgs/xp-icons/internet-explorer-6.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-repo"></span></a><button type="button" class="btn-xp xp-action" data-proj="Pijama-Party"><img src="imgs/xp-icons/my-documents.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-open-proj"></span></button></div>
+              </fieldset>
+              <fieldset class="group xp-props" data-exp="rdam" aria-labelledby="xp-l-rdam">
+                <legend id="xp-l-rdam" data-i18n="xp-rdam-name"></legend>
+                <dl class="xp-cells">
+                  <div class="xp-cell"><dt data-i18n="xpf-arch"></dt><dd data-i18n="xp-rdam-arch"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-security"></dt><dd data-i18n="xp-rdam-security"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-deploy"></dt><dd data-i18n="xp-rdam-deploy"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-role"></dt><dd data-i18n="xp-rdam-role"></dd></div>
+                </dl>
+                <h4 class="xp-sub" data-i18n="xp-achievements"></h4>
+                <ul class="exp-bullets" data-i18n-list="rdam-bullets"></ul>
+                <div class="xp-actions"><button type="button" class="btn-xp xp-action" data-proj="RDAM"><img src="imgs/xp-icons/my-documents.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-open-proj"></span></button></div>
+              </fieldset>
+              <fieldset class="group xp-props" data-exp="domus" aria-labelledby="xp-l-domus">
+                <legend id="xp-l-domus" data-i18n="xp-domus-name"></legend>
+                <dl class="xp-cells">
+                  <div class="xp-cell"><dt data-i18n="xpf-arch"></dt><dd data-i18n="xp-domus-arch"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-data"></dt><dd data-i18n="xp-domus-data"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-cicd"></dt><dd data-i18n="xp-domus-cicd"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-role"></dt><dd data-i18n="xp-domus-role"></dd></div>
+                </dl>
+                <h4 class="xp-sub" data-i18n="xp-achievements"></h4>
+                <ul class="exp-bullets" data-i18n-list="domus-bullets"></ul>
+                <div class="xp-actions"><a class="btn-xp xp-action" href="https://github.com/Acevedo-Alan/DOMUS-Plus" target="_blank" rel="noopener"><img src="imgs/xp-icons/internet-explorer-6.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-repo"></span></a><button type="button" class="btn-xp xp-action" data-proj="DOMUS+"><img src="imgs/xp-icons/my-documents.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="xp-open-proj"></span></button></div>
+              </fieldset>
+              <fieldset class="group xp-props" data-exp="clinica" aria-labelledby="xp-l-clinica">
+                <legend id="xp-l-clinica" data-i18n="xp-clinica-name"></legend>
+                <dl class="xp-cells">
+                  <div class="xp-cell"><dt data-i18n="xpf-arch"></dt><dd data-i18n="xp-clinica-arch"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-data"></dt><dd data-i18n="xp-clinica-data"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-security"></dt><dd data-i18n="xp-clinica-security"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="xpf-role"></dt><dd data-i18n="xp-clinica-role"></dd></div>
+                </dl>
+                <h4 class="xp-sub" data-i18n="xp-achievements"></h4>
+                <ul class="exp-bullets" data-i18n-list="clinica-bullets"></ul>
+              </fieldset>
+            </div>
           </div>
         </div>
-        <p class="proj-desc" data-i18n="domus-desc"></p>
-        <ul class="proj-bullets" data-i18n-list="domus-bullets"></ul>
-        <div class="chip-row">
-          <span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">JWT</span><span class="chip">GitHub Actions</span><span class="chip">Figma</span>
-        </div>
-      </div>
 
-      <div class="proj-card" data-proj="lana">
-        <div class="proj-head">
-          <h3 class="proj-name">Lana &amp; Lino</h3>
-          <div class="proj-links">
-            <a href="https://github.com/Acevedo-Alan/Lana-y-Lino" target="_blank" rel="noopener" title="Reemplazar con la URL real del repo">[code]</a>
+        <!-- Educación: a Details table over a Properties box, the same layout as Experiencia. The table text is
+             hardcoded Spanish (data-i18n swaps it); the box is filled from the `ed-detail` dictionary entry
+             (js/sections/educacion.js). Certificate names stay in English, as issued. -->
+        <div class="xv edu-body" data-section="educacion" hidden>
+          <h2 class="sr-only">educación</h2>
+          <div class="edu-view">
+            <table class="edu-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="ed-col-name">Nombre</th>
+                  <th scope="col" data-i18n="ed-col-inst">Institución</th>
+                  <th scope="col" data-i18n="ed-col-status">Estado</th>
+                  <th scope="col" data-i18n="ed-col-type">Tipo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-ed="degree">
+                  <td class="edu-name"><img src="imgs/xp-icons/certificate.png" alt="" width="16" height="16" draggable="false"><span data-i18n="edu-degree">Técnico Superior en Desarrollo de Software</span></td>
+                  <td>IES Santa Fe</td>
+                  <td data-i18n="ed-r1-status">Graduado (2026)</td>
+                  <td data-i18n="ed-r1-type">Carrera Terciaria</td>
+                </tr>
+                <tr data-ed="claude">
+                  <td class="edu-name"><img src="imgs/xp-icons/generic-document.png" alt="" width="16" height="16" draggable="false"><span>Software Development with Claude Code</span></td>
+                  <td>DataCamp</td>
+                  <td data-i18n="ed-cc-status">Completado (ago 2026)</td>
+                  <td data-i18n="ed-cert-type">Certificado</td>
+                </tr>
+                <tr data-ed="aifluency">
+                  <td class="edu-name"><img src="imgs/xp-icons/generic-document.png" alt="" width="16" height="16" draggable="false"><span>AI Fluency: Framework &amp; Foundations</span></td>
+                  <td>Anthropic Education</td>
+                  <td data-i18n="ed-af-status">Completado (jun 2026)</td>
+                  <td data-i18n="ed-cert-type">Certificado</td>
+                </tr>
+                <tr data-ed="english">
+                  <td class="edu-name"><img src="imgs/xp-icons/help-and-support.png" alt="" width="16" height="16" draggable="false"><span data-i18n="ed-r2-name">Inglés B2 (técnico)</span></td>
+                  <td>freeCodeCamp</td>
+                  <td data-i18n="ed-r2-status">Certificación B1</td>
+                  <td data-i18n="ed-r2-type">Idioma</td>
+                </tr>
+                <tr data-ed="azure">
+                  <td class="edu-name"><img src="imgs/xp-icons/services.png" alt="" width="16" height="16" draggable="false"><span>Microsoft Azure (AZ-204) &amp; C#.NET</span></td>
+                  <td><span data-i18n="ed-r3-inst">Autoestudio</span></td>
+                  <td data-i18n="ed-r3-status">En preparación</td>
+                  <td data-i18n="ed-r3-type">Especialización</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="xp-split" aria-hidden="true"></div>
+          <div class="xp-detail">
+            <fieldset class="group xp-props edu-props" aria-labelledby="ed-legend">
+              <legend id="ed-legend"></legend>
+              <dl class="xp-cells"></dl>
+              <h4 class="xp-sub" hidden></h4>
+              <ul class="exp-bullets" hidden></ul>
+              <div class="xp-actions" hidden></div>
+            </fieldset>
           </div>
         </div>
-        <p class="proj-desc" data-i18n="lana-desc"></p>
-        <div class="chip-row">
-          <span class="chip">JavaScript</span><span class="chip">HTML5</span><span class="chip">CSS3</span>
-          <span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">Web Audio API</span>
-        </div>
-      </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- EDUCACION -->
-  <section id="win-educacion">
-    <!-- Static Explorer "Details" view: plain table, no script. The text is hardcoded Spanish; data-i18n only lets the language switch swap it. -->
-    <div class="win-body edu-body">
-      <h2 class="sr-only">educación</h2>
-      <div class="edu-view">
-        <table class="edu-table">
-          <thead>
-            <tr>
-              <th scope="col" data-i18n="ed-col-name">Nombre</th>
-              <th scope="col" data-i18n="ed-col-inst">Institución</th>
-              <th scope="col" data-i18n="ed-col-status">Estado</th>
-              <th scope="col" data-i18n="ed-col-type">Tipo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="selected">
-              <td class="edu-name"><img src="imgs/xp-icons/certificate.png" alt="" width="16" height="16" draggable="false"><span data-i18n="edu-degree">Técnico Superior en Desarrollo de Software</span></td>
-              <td>IES Santa Fe</td>
-              <td data-i18n="ed-r1-status">Graduado (2026)</td>
-              <td data-i18n="ed-r1-type">Carrera Terciaria</td>
-            </tr>
-            <tr>
-              <td class="edu-name"><img src="imgs/xp-icons/generic-document.png" alt="" width="16" height="16" draggable="false"><span data-i18n="ed-r2-name">Certificación de Inglés B1</span></td>
-              <td>freeCodeCamp</td>
-              <td data-i18n="ed-r2-status">Completado</td>
-              <td data-i18n="ed-r2-type">Certificado</td>
-            </tr>
-            <tr>
-              <td class="edu-name"><img src="imgs/xp-icons/services.png" alt="" width="16" height="16" draggable="false"><span>Microsoft Azure (AZ-204) &amp; C#.NET</span></td>
-              <td data-i18n="ed-r3-inst">Autoestudio</td>
-              <td data-i18n="ed-r3-status">En preparación</td>
-              <td data-i18n="ed-r3-type">Especialización</td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- Contacto: an Outlook Express "New Message" composer (left) next to the contact details and the
+             availability (right), inside a max-width wrapper aligned left like the other views; the two columns stack when the view is
+             narrow (container query in css/apps/contact.css). Sending: js/apps/mail.js (js/sections/contacto.js). -->
+        <div class="xv ct-body" data-section="contacto" hidden>
+          <h2 class="sr-only">contacto</h2>
+          <div class="ct-wrap">
+            <form class="ct-compose" id="ct-form" novalidate aria-labelledby="ct-compose-title">
+              <div class="ct-cbar"><img src="imgs/xp-icons/email.png" alt="" width="16" height="16" draggable="false"><span id="ct-compose-title" data-i18n="ct-new-msg">Mensaje nuevo</span></div>
+              <div class="ct-ctools" role="toolbar" data-i18n-label="ct-new-msg">
+                <button type="submit" class="ct-ctool"><img src="imgs/xp-icons/email.png" alt="" width="16" height="16" draggable="false"><span data-i18n="ml-send">Enviar</span></button>
+              </div>
+              <div class="ct-fields">
+                <label for="ct-to" data-i18n="ml-to">Para:</label>
+                <input id="ct-to" class="ct-in" type="text" readonly value="Alan Acevedo &lt;acevedo.j.alan@gmail.com&gt;">
+                <label for="ct-from" data-i18n="ml-from">De:</label>
+                <input id="ct-from" class="ct-in" type="text" name="name" required autocomplete="name" data-i18n-placeholder="ct-from-ph">
+                <label for="ct-reply" data-i18n="ct-reply">Responder a:</label>
+                <input id="ct-reply" class="ct-in" type="email" name="email" required autocomplete="email" spellcheck="false" data-i18n-placeholder="ct-reply-ph">
+                <label for="ct-subject" data-i18n="ml-subject">Asunto:</label>
+                <input id="ct-subject" class="ct-in" type="text" name="subject" required data-i18n-placeholder="ct-subject-ph">
+              </div>
+              <textarea id="ct-text" class="ct-text" name="message" rows="9" required data-i18n-label="ml-body" data-i18n-placeholder="ct-text-ph"></textarea>
+              <div class="ct-cfoot">
+                <span class="ct-hint" id="ct-hint" role="alert"></span>
+                <button type="submit" class="btn-xp principal-d ct-send" data-i18n="ml-send">Enviar</button>
+              </div>
+              <div class="ct-dlg" id="ct-dlg" hidden>
+                <div class="xpd" role="alertdialog" aria-modal="true" aria-labelledby="ct-dlg-title" aria-describedby="ct-dlg-text">
+                  <div class="titlebar xpd-bar">
+                    <span class="t-text" id="ct-dlg-title" data-i18n="ct-new-msg"></span>
+                    <button type="button" class="wb wb-close" data-dlg="ok" data-i18n-label="chess-close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1 9 9M9 1 1 9" stroke="#fff" stroke-width="2" fill="none"/></svg></button>
+                  </div>
+                  <div class="xpd-body">
+                    <img class="xpd-icon" src="imgs/xp-icons/information.png" alt="" width="32" height="32" draggable="false">
+                    <div class="xpd-msg"><strong data-i18n="ct-dlg-head"></strong><span id="ct-dlg-text" data-i18n="ct-dlg-text"></span></div>
+                  </div>
+                  <div class="xpd-buttons">
+                    <button type="button" class="btn-xp" data-dlg="copy" data-i18n="ct-dlg-copy"></button>
+                    <button type="button" class="btn-xp principal-d" data-dlg="ok" data-i18n="ct-dlg-ok"></button>
+                  </div>
+                </div>
+              </div>
+            </form>
+            <div class="ct-side">
+              <fieldset class="group ct-group">
+                <legend data-i18n="ct-legend"></legend>
+                <ul class="ct-list">
+                <li class="ct-item" data-kind="email">
+                  <img src="imgs/xp-icons/email.png" alt="" width="32" height="32" draggable="false">
+                  <div class="ct-item-text"><b data-i18n="ct-email-title">Correo electrónico</b><a href="mailto:acevedo.j.alan@gmail.com">acevedo.j.alan@gmail.com</a></div>
+                  <button type="button" class="btn-xp ct-copy" data-copy="acevedo.j.alan@gmail.com" data-i18n="ct-copy"></button>
+                </li>
+                <li class="ct-item" data-kind="github">
+                  <svg class="ct-mark" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+                  <div class="ct-item-text"><b>GitHub</b><a href="https://github.com/Acevedo-Alan" target="_blank" rel="noopener">github.com/Acevedo-Alan</a></div>
+                  <button type="button" class="btn-xp ct-copy" data-copy="https://github.com/Acevedo-Alan" data-i18n="ct-copy"></button>
+                </li>
+                <li class="ct-item" data-kind="linkedin">
+                  <svg class="ct-mark" aria-hidden="true" focusable="false"><use href="#i-linkedin"/></svg>
+                  <div class="ct-item-text"><b>LinkedIn</b><a href="https://linkedin.com/in/acevedo-alan" target="_blank" rel="noopener">linkedin.com/in/acevedo-alan</a></div>
+                  <button type="button" class="btn-xp ct-copy" data-copy="https://linkedin.com/in/acevedo-alan" data-i18n="ct-copy"></button>
+                </li>
+                </ul>
+              </fieldset>
+              <fieldset class="group ct-group ct-avail">
+                <legend data-i18n="ct-avail-legend"></legend>
+                <dl class="ct-cells">
+                  <div class="xp-cell"><dt data-i18n="ct-avail-place"></dt><dd>Santa Fe, Argentina</dd></div>
+                  <div class="xp-cell"><dt data-i18n="ct-avail-mode"></dt><dd data-i18n="ct-avail-mode-v"></dd></div>
+                  <div class="xp-cell"><dt data-i18n="ct-avail-tz"></dt><dd>GMT-3</dd></div>
+                </dl>
+              </fieldset>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <!-- CONTACTO -->
-  <section id="win-contacto">
-    <!-- Contact "properties" sheet: a fieldset of read-only sunken fields (selectable, copyable) with XP buttons. js/apps/contact.js wires it. -->
-    <div class="win-body ct-body">
-      <h2 class="sr-only">contacto</h2>
-      <fieldset class="ct-group">
-        <legend data-i18n="ct-legend"></legend>
-        <div class="ct-row" data-kind="email" data-href="mailto:acevedo.j.alan@gmail.com">
-          <img src="imgs/xp-icons/email.png" alt="" aria-hidden="true" draggable="false">
-          <label for="ct-email" data-i18n="ct-email"></label>
-          <input id="ct-email" class="ct-field" type="text" readonly value="acevedo.j.alan@gmail.com">
-          <span class="ct-actions">
-            <button type="button" class="btn-xp" data-act="copy" data-i18n="ct-copy"></button>
-            <button type="button" class="btn-xp" data-act="compose" data-i18n="ct-write"></button>
-          </span>
-        </div>
-        <div class="ct-row" data-kind="github" data-href="https://github.com/Acevedo-Alan">
-          <img src="imgs/xp-icons/command-prompt.png" alt="" aria-hidden="true" draggable="false">
-          <label for="ct-github" data-i18n="ct-github"></label>
-          <input id="ct-github" class="ct-field" type="text" readonly value="github.com/Acevedo-Alan">
-          <span class="ct-actions">
-            <button type="button" class="btn-xp" data-act="copy" data-i18n="ct-copy"></button>
-            <button type="button" class="btn-xp" data-act="visit" data-i18n="ct-visit"></button>
-          </span>
-        </div>
-        <div class="ct-row" data-kind="linkedin" data-href="https://linkedin.com/in/acevedo-alan">
-          <img src="imgs/xp-icons/user-accounts.png" alt="" aria-hidden="true" draggable="false">
-          <label for="ct-linkedin" data-i18n="ct-linkedin"></label>
-          <input id="ct-linkedin" class="ct-field" type="text" readonly value="linkedin.com/in/acevedo-alan">
-          <span class="ct-actions">
-            <button type="button" class="btn-xp" data-act="copy" data-i18n="ct-copy"></button>
-            <button type="button" class="btn-xp" data-act="visit" data-i18n="ct-visit"></button>
-          </span>
-        </div>
-      </fieldset>
-      <div class="ct-status" role="status" aria-live="polite"><span id="ct-status-text"></span></div>
+      <div class="ex-status xw-status" role="status" aria-live="polite">
+        <span id="xw-status-left"></span>
+        <span id="xw-status-right"></span>
+      </div>
     </div>
   </section>
 
@@ -624,7 +744,7 @@
     <div class="win-body term-body" id="term-body">
       <div id="term-log" class="term-log" role="log" aria-live="polite"></div>
       <form id="term-form" class="term-input-row" autocomplete="off">
-        <span class="term-prompt-inline" aria-hidden="true">C:\Users\alan&gt;</span>
+        <span class="term-prompt-inline" aria-hidden="true">C:\Alan&gt;</span>
         <label for="term-input" class="sr-only" data-i18n="term-input-label">Entrada de comandos de la terminal</label>
         <input type="text" id="term-input" class="term-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
       </form>
@@ -645,7 +765,7 @@
     <div class="win-body cv-body">
       <div class="cv-bar" role="toolbar">
         <a class="cv-tb" href="resume/Alan-Acevedo-CV.pdf" download data-i18n-label="cv-download"><img src="imgs/xp-icons/generic-document.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="cv-download"></span></a>
-        <a class="cv-tb" href="resume/Alan-Acevedo-CV.pdf" target="_blank" rel="noopener"><span data-i18n="cv-open-tab"></span></a>
+        <a class="cv-tb" href="resume/Alan-Acevedo-CV.pdf" target="_blank" rel="noopener" data-i18n-label="cv-open-tab"><img src="imgs/xp-icons/internet-explorer-6.png" alt="" aria-hidden="true" draggable="false"><span data-i18n="cv-open-tab"></span></a>
         <span class="cv-sep" aria-hidden="true"></span>
         <span class="cv-viewer-tools">
           <button type="button" class="cv-tb" data-act="prev" data-i18n-label="cv-prev" aria-label="Página anterior" disabled>◄</button>
@@ -653,8 +773,9 @@
           <button type="button" class="cv-tb" data-act="next" data-i18n-label="cv-next" aria-label="Página siguiente" disabled>►</button>
           <span class="cv-sep" aria-hidden="true"></span>
           <button type="button" class="cv-tb" data-act="zoom-out" data-i18n-label="cv-zoom-out" aria-label="Alejar" disabled>−</button>
+          <output class="cv-zoom" data-i18n-label="cv-zoom" aria-live="polite">100%</output>
           <button type="button" class="cv-tb" data-act="zoom-in" data-i18n-label="cv-zoom-in" aria-label="Acercar" disabled>+</button>
-          <button type="button" class="cv-tb" data-act="fit" data-i18n="cv-fit">Ajustar</button>
+          <button type="button" class="cv-tb" data-act="fit" aria-pressed="true" data-i18n-label="cv-fit-tip"><span data-i18n="cv-fit">Ajustar al ancho</span></button>
         </span>
       </div>
       <div class="cv-desk"><canvas class="cv-page"></canvas></div>

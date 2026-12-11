@@ -20,7 +20,7 @@ import * as bus from '../core/bus.js';
 import * as storage from '../core/storage.js';
 import { t, dict, translate } from '../i18n/i18n.js';
 import * as balloon from './balloon.js';
-import { getActiveId } from './windowManager.js';
+import { getActiveSubject } from './windowManager.js';
 
 const STORAGE_KEY = 'portfolio-mascot';        // 'on' | 'off' (absent = never asked)
 const IDLE_MS = 50000;
@@ -47,7 +47,7 @@ export function offer(text, action) {
 export function init() {
   bus.on('power:down', hideBubble);
   bus.on('icon:hover', ({ id }) => tip('tip-' + id));
-  bus.on('window:opened', ({ id, quiet }) => { if (!quiet) tip('tip-' + id); });
+  bus.on('window:opened', ({ subject, quiet }) => { if (!quiet) tip('tip-' + subject); });   // subject: the Explorer's section
 
   $('#mascot-x').addEventListener('click', dismiss);
   $('#mascot-toggle').addEventListener('click', () => {
@@ -55,7 +55,7 @@ export function init() {
     if (on) dismiss(); else show(true);
   });
   $('#mascot-char').addEventListener('click', () => {
-    tip(getActiveId() ? 'tip-' + getActiveId() : 'mascot-greet');
+    tip(getActiveSubject() ? 'tip-' + getActiveSubject() : 'mascot-greet');
     if ($('#mascot-bubble').hidden) say(randomIdleTip());   // that tip was on cooldown
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideBubble(); });

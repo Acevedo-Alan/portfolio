@@ -1,9 +1,8 @@
 /*
  * shell/welcome.js — the XP welcome (log-on) screen: the first thing every visitor sees.
  *
- *   Alan Acevedo   asks for a password (hint on screen: "admin", or look in the console). After a
- *                  short simulated network delay it stores a fake JWT in sessionStorage.
- *   Reclutador     the recruiter profile: no password, a summary view (see "Recruiter profile" in welcome.css).
+ *   Alan Acevedo   the only account, no password: a click logs on. After a short simulated network
+ *                  delay it stores a fake JWT in sessionStorage.
  *   Turn off       an easter egg: the screen collapses like a CRT, then plain contact details on black.
  *
  * Logging in fades the screen to black, then fades in to the desktop and plays the startup chime at that
@@ -18,27 +17,20 @@ import { $, setInert } from '../core/dom.js';
 import { play } from '../audio/sounds.js';
 
 const INERT_SELECTORS = ['#desktop', '.taskbar', '#start-menu'];
-const PASSWORD = 'admin';
 const SESSION_KEY = 'portfolio-welcomed';
 const TOKEN_KEY = 'portfolio-token';
-const PROFILE_KEY = 'portfolio-profile';
 const FADE_OUT_MS = 650;       // welcome screen to black
 const CRT_MS = 950;            // the collapse of the "monitor"
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-console.info("🔐 Portfolio log-on: the password for Alan Acevedo is 'admin'. Or enter as Reclutador, no password needed.");
-
-/** True while the recruiter's summary profile is active. */
-export const isRecruiter = () => document.documentElement.dataset.profile === 'recruiter';
-
 const b64url = (value) => btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** A made-up JWT: real header and payload encoding, a random signature. Stored for the session, verified by nobody. */
-function fakeToken(profile) {
+function fakeToken() {
   const now = Math.floor(Date.now() / 1000);
-  const payload = { sub: profile === 'recruiter' ? 'guest' : 'alan.acevedo', role: profile === 'recruiter' ? 'RECRUITER' : 'ADMIN', iat: now, exp: now + 3600 };
+  const payload = { sub: 'alan.acevedo', role: 'ADMIN', iat: now, exp: now + 3600 };
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const signature = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url(payload)}.${signature}`;
@@ -65,55 +57,23 @@ export async function run({ force = false } = {}) {
 
   const screen = $('#welcome');
   const curtain = $('#ws-curtain');
-  const adminButton = $('#ws-user');
-  const guestButton = $('#ws-guest');
-  const form = $('#ws-pass');
-  const input = $('#ws-pwd');
-  const error = $('#ws-pass-err');
+  const userButton = $('#ws-user');
   const loading = $('#ws-loading');
   const offButton = $('#ws-off');
-  const controls = [adminButton, guestButton, input, $('#ws-go'), offButton];
+  const controls = [userButton, offButton];
 
   // A clean slate (this runs again after Log Off or Restart).
-  delete root.dataset.profile;
-  form.hidden = true;
-  error.hidden = true;
-  input.value = '';
-  adminButton.setAttribute('aria-expanded', 'false');
   controls.forEach((control) => { control.disabled = false; });
   loading.hidden = true;
   setInert(INERT_SELECTORS, true);
-  adminButton.focus();
+  userButton.focus();
 
-  const profile = await new Promise((resolve) => {
+  await new Promise((resolve) => {
     const listen = new AbortController();
     const options = { signal: listen.signal };
-    const choose = (who) => { listen.abort(); resolve(who); };
-
-    adminButton.addEventListener('click', () => {
-      form.hidden = false;
-      input.value = PASSWORD;                                 // prefilled: one click on the arrow signs in
-      adminButton.setAttribute('aria-expanded', 'true');
-      input.focus();
-      input.select();
-    }, options);
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (input.value === PASSWORD) { choose('admin'); return; }
-      error.hidden = false;
-      form.classList.remove('shake');
-      void form.offsetWidth;                                  // restart the shake
-      form.classList.add('shake');
-      play('error');
-      input.select();
-    }, options);
-    input.addEventListener('input', () => { error.hidden = true; }, options);
-
-    guestButton.addEventListener('click', () => choose('recruiter'), options);
-
+    userButton.addEventListener('click', () => { listen.abort(); resolve(); }, options);
     offButton.addEventListener('click', async () => {
-      await turnOff(screen, adminButton);
+      await turnOff(screen, userButton);
     }, options);
   });
 
@@ -121,10 +81,9 @@ export async function run({ force = false } = {}) {
   controls.forEach((control) => { control.disabled = true; });
   loading.hidden = false;
   await sleep(reducedMotion() ? 200 : 700 + Math.random() * 500);
-  const token = fakeToken(profile);
+  const token = fakeToken();
   try {
     sessionStorage.setItem(TOKEN_KEY, token);
-    sessionStorage.setItem(PROFILE_KEY, profile);
     sessionStorage.setItem(SESSION_KEY, '1');
   } catch (e) { /* storage unavailable */ }
   console.info(`POST /api/auth/login → 200\n{ "token": "${token}" }`);
@@ -132,7 +91,6 @@ export async function run({ force = false } = {}) {
   // Fade to black, swap the screens underneath, then fade in to the desktop with the chime.
   curtain.classList.add('on');
   await sleep(reducedMotion() ? 0 : FADE_OUT_MS);
-  if (profile === 'recruiter') root.dataset.profile = 'recruiter';
   root.classList.remove('welcome-pending');
   setInert(INERT_SELECTORS, false);
   play('startup');

@@ -1,0 +1,48 @@
+/* ---------- Sobre mí: a view of the Explorer (js/sections/sobremi.js) ---------- */
+
+/* Like Contacto: the content starts at the left in a max-width wrapper, so a maximized window doesn't stretch it. */
+.xv.ab-body {
+  padding: 16px 18px; overflow: auto; background: var(--beige); color: #000; container: ab / inline-size;
+  font: 11px/1.45 Tahoma, "Segoe UI", sans-serif; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
+}
+.ab-wrap { width: 100%; max-width: 920px; display: flex; flex-direction: column; gap: 12px; }
+
+/* profile header: the user tile on the left, name and a registered-to grid on the right (System Properties' General tab) */
+.ab-head { display: flex; align-items: flex-start; gap: 16px; padding: 2px 2px 12px; border-bottom: 1px solid #ACA899; box-shadow: 0 1px 0 #fff; }
+.ab-avatar {
+  flex: none; width: 72px; height: 72px; object-fit: cover; background: #fff;
+  border: 1px solid #7F9DB9; padding: 2px;
+}
+.ab-id { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+.ab-name { margin: 0; color: #0046D5; font: 700 16px/1.2 Tahoma, "Segoe UI", sans-serif; }
+.ab-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 0; }
+.ab-kv dt { color: #444; }
+.ab-kv dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.ab-group { margin: 0; padding: 6px 12px 10px; min-width: 0; }
+.ab-group legend { padding: 0 4px; color: #0046D5; font-size: 11px; }
+.ab-group p { margin: 2px 0 0; }
+
+/* Cómo trabajo: three columns, one under the other when the view is narrow */
+.ab-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 2px 0 0; padding: 0; list-style: none; counter-reset: ab; }
+.ab-how li { counter-increment: ab; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ab-how li + li { border-left: 1px solid #D8D4C4; padding-left: 12px; }
+.ab-how b::before { content: counter(ab) ". "; color: #0046D5; }
+@container ab (max-width: 600px) {
+  .ab-how { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ab-how li + li { border-left: 0; padding-left: 0; border-top: 1px solid #D8D4C4; padding-top: 8px; }
+}
+
+/* Idiomas: two sunken cells (.xp-cell, css/apps/experience.css) */
+.ab-langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 2px 0 0; }
+.ab-langs dd { overflow-wrap: anywhere; }
+@container ab (max-width: 420px) {
+  .ab-langs { grid-template-columns: minmax(0, 1fr); }
+  .ab-head { gap: 10px; }
+  .ab-avatar { width: 56px; height: 56px; }
+}
+
+/* the Detalles box link that goes to another view in place */
+.tp-navlink { color: #0046D5; text-decoration: none; cursor: var(--hand); }
+.tp-navlink:hover { text-decoration: underline; }
+.tp-navlink:focus-visible { outline: 1px dotted #000; }

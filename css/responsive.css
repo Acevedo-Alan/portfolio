@@ -1,9 +1,22 @@
-/* ---------- Small screens: windows go full-screen, one at a time ---------- */
-@media (max-width: 700px) {
-  .window {
-    left: 0 !important; top: 0 !important; width: 100vw !important; height: calc(100dvh - var(--taskbar-h)) !important;
+/* ---------- Small screens: windows go full-screen, one at a time ----------
+   Phones upright, and touch screens held sideways. Same query as js/core/viewport.js. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  /* App windows only: the wizard dialogs (.xp-modal, shell/modal.js) stay compact, below */
+  .window:not(.xp-modal) {
+    left: 0 !important; top: 0 !important; width: 100vw !important;
+    height: calc(100vh - var(--taskbar-h)) !important; height: calc(100dvh - var(--taskbar-h)) !important;
     border-radius: 0; border-width: 0; box-shadow: none;
   }
+  /* Wizards (Conexión de acceso telefónico, grabar el CV): a dialog as tall as its content, inside the
+     screen with the X visible, centred over the space above the taskbar. If the content outgrows it,
+     the page scrolls and the Marcar / Cancelar row stays pinned at the foot. */
+  .xp-backdrop { padding: 8px 8px calc(var(--taskbar-h) + 8px); }
+  .window.xp-modal {
+    width: 100%; max-width: 420px; height: auto; margin: 0 auto; box-sizing: border-box;
+    max-height: calc(100vh - var(--taskbar-h) - 16px); max-height: calc(100dvh - var(--taskbar-h) - 16px);
+  }
+  .xp-modal .wiz { min-height: 0; }
+  .xp-modal .wiz-main { padding: 14px 14px 10px; }
   .wb-max { display: none; }
   .desktop-icons { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; padding: 8px; }
   .d-icon { position: static; left: auto !important; top: auto !important; }
@@ -12,12 +25,51 @@
   .tray { gap: 8px; padding: 0 8px; }
   .clock { display: none; }
   .task { flex-basis: 100px; }
-  .hero-name { font-size: 26px; }
   .win-body { padding: 14px 14px 18px; }
   .win-body.sp-body { padding: 8px; }
-  .win-body.explorer { padding: 0; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  .ex-tree { padding: 8px; max-height: 40vh; }
-  .ex-main { padding: 14px; }
+  .win-body.xw-body { padding: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  /* The task pane becomes one strip of section tabs that scrolls sideways. Detalles and Otros sitios
+     go away: the status bar repeats the selection, and Contacto holds GitHub / LinkedIn / CV. */
+  .tp-pane { min-width: 0; padding: 0; gap: 0; overflow: visible; }
+  .tp-card:not(:first-child), .tp-card:first-child .tp-head { display: none; }
+  .tp-card:first-child .tp-body, .tp-card:first-child .tp-body[hidden] { display: block; padding: 0; background: none; border: 0; }
+  .tp-card:first-child .tp-links {
+    flex-direction: row; gap: 6px; padding: 7px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .tp-card:first-child .tp-links::-webkit-scrollbar { display: none; }
+  .tp-card:first-child .tp-link {
+    width: auto; min-height: 34px; padding: 0 12px 0 9px; white-space: nowrap; font-size: 12px; color: #fff;
+    background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .45); border-radius: 17px;
+  }
+  .tp-card:first-child .tp-link span { overflow-wrap: normal; }
+  .tp-card:first-child .tp-link:hover span { color: inherit; text-decoration: none; }
+  .tp-card:first-child .tp-link[aria-current="page"] { color: #215DC6; background: #fff; border-color: #fff; }
+  /* Explorer header: finger-sized buttons */
+  .xc-mb { padding: 6px 10px; }
+  .xc-menu [role^="menuitem"] { min-height: 36px; }
+  .xc-tb { min-width: 42px; min-height: 38px; justify-content: center; }
+  .xc-go { min-width: 34px; min-height: 30px; }
+  /* Stack tree: taller rows to tap */
+  .dm-cat summary { padding-block: 6px; }
+  .dm-cat li { padding-block: 5px; }
+  /* Recycle Bin: each row becomes a card, label above value */
+  .bin-table, .bin-table tbody, .bin-table tr, .bin-table td { display: block; }
+  .bin-table { border: 0; }
+  .bin-table thead { display: none; }
+  .bin-table tr { margin-bottom: 10px; border: 1px solid #7F9DB9; }
+  .bin-table td { border: 0; padding: 4px 10px; }
+  .bin-table td:first-child { white-space: normal; overflow-wrap: anywhere; padding-top: 8px; background: #F4F3EE; border-bottom: 1px solid #E6E3D5; }
+  .bin-table td:not(:first-child)::before { content: attr(data-label); display: block; color: #555; font-size: 11px; }
+  .bin-table tr:hover td { background: none; color: inherit; }
+  .bin-table tr:hover td:first-child { background: #F4F3EE; }
+  html[data-theme="zune"] .bin-table tr { border-color: #3A3A40; }
+  html[data-theme="zune"] .bin-table td:first-child, html[data-theme="zune"] .bin-table tr:hover td:first-child { background: #26262A; border-bottom-color: #3A3A40; }
+  html[data-theme="zune"] .bin-table td:not(:first-child)::before { color: #A8A8B0; }
+  /* Taskbar: Quick Launch repeats the desktop icons and left no room for the window buttons */
+  .quick-launch { display: none; }
+  /* iOS zooms into any focused field under 16px */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([readonly]), textarea:not([readonly]), select { font-size: 16px; }
+  .ex-detail { padding: 10px; }
   .rz { display: none; }
   /* Media Player: single column, tabs become a scrolling row, no curved corners */
   .window.skin { border-radius: 0; }
@@ -25,14 +77,25 @@
   .mp { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .mp-side { flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 6px 10px 0; }
   .mp-tab { padding: 6px 10px; border-radius: 14px; font-size: 12px; }
-  .mp-side-tools { margin: 0 0 0 auto; }
+  .mp-side-tools { margin: 0 0 0 auto; display: flex; gap: 6px; }
+  .mp-visbar { margin: 6px 10px 0; }
   .mp-stage { padding: 6px 0 0 0; }
   .mp-screen { margin: 0 10px; min-height: 90px; }
   .mp-info { padding: 8px 12px 0; }
-  .mp-tracks { margin: 6px 12px 32px; }
+  .mp-tracks { margin: 6px 12px 10px; }
   .mp-deck { padding: 8px 12px 12px; }
   .mp-ctrls { gap: 6px; }
   .mp-toggle { width: 26px; height: 26px; }
   .mp-vol-wrap { margin-left: 4px; }
   .mp-vol { width: 64px; }
+}
+
+/* A phone held sideways: little height, so the Explorer drops its menu bar and toolbar captions
+   (Back, Forward, Desktop and CV stay as icons) and the section tabs get slimmer. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .xc-menubar { display: none; }
+  .xc-tb span { display: none; }
+  .xc-tb { min-height: 34px; }
+  .tp-card:first-child .tp-links { padding-block: 4px; }
+  .tp-card:first-child .tp-link { min-height: 30px; }
 }

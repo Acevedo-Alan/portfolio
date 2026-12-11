@@ -1,15 +1,74 @@
-/* ---------- Doom (js-dos in an iframe) ---------- */
+/* ---------- Doom (js-dos in an iframe): js/apps/doom/ui.js ---------- */
 .win-body.doom-body { padding: 0; display: flex; flex-direction: column; overflow: hidden; background: #000; }
-.doom-bar { flex: none; display: flex; justify-content: flex-end; padding: 4px 8px; background: var(--beige); border-bottom: 1px solid #ACA899; }
+
+/* Toolbar: the Explorer's flat Win32 buttons (.xc-tb, css/explorer-chrome.css), with 16px icons */
+.doom-toolbar { flex: none; display: flex; align-items: center; gap: 2px; padding: 2px 4px; }
+.doom-toolbar .xc-tb img { width: 16px; height: 16px; }
+.doom-toolbar .xc-tb[aria-pressed="true"] { border-color: #ACA899 #fff #fff #ACA899; background: linear-gradient(#E3E1D6, #ECEBE5); }
+.doom-spacer { flex: 1; }
+
 .doom-stage { position: relative; flex: 1; min-height: 0; }
 .doom-screen { position: absolute; inset: 0; background: #000; }
 .doom-screen[hidden] { display: none; }
 .doom-frame { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+
+/* ----- The launcher: a DOS shareware screen. Dark, faint scanlines, hard pixel shadows, no blur ----- */
 .doom-start {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center;
-  color: #E8D9C0; background: radial-gradient(ellipse at 50% 40%, #5A1A10, #120403 70%);
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 14px; overflow: auto;
+  color: #C8C8C8; font: 13px/1.45 "Lucida Console", Consolas, "Courier New", monospace;
+  background:
+    repeating-linear-gradient(rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px),
+    #0C0B0A;
 }
 .doom-start[hidden] { display: none; }
-.doom-title { margin: 0; font: 900 64px/1 Impact, "Arial Black", sans-serif; letter-spacing: 6px; color: #C7281A; text-shadow: 0 3px 0 #2A0804, 0 0 24px rgba(255, 90, 40, .45); }
-.doom-note { margin: 0; min-height: 1.3em; font-size: 12px; color: #FFD9A8; }
-.doom-keys { margin: 0; max-width: 360px; font-size: 11px; line-height: 1.5; color: #B9A58A; }
+.doom-panel {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 460px; padding: 18px 22px 16px; text-align: center;
+  background: #15120F; border: 3px double #6E6A62; box-shadow: 4px 4px 0 #000;
+}
+.doom-title {
+  margin: 0; font: 700 58px/1 "Lucida Console", Consolas, "Courier New", monospace; letter-spacing: 8px; padding-left: 8px;
+  color: #D2321E; text-shadow: 2px 2px 0 #5C0E06, 4px 4px 0 #000;      /* hard 2px steps, no blur */
+}
+.doom-sub { margin: 0; color: #9A958C; font-size: 12px; }
+
+/* INICIAR DOOM [Enter]: a chunky DOS button */
+.doom-go {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; padding: 6px 14px; cursor: var(--hand);
+  color: #000; background: #C8C8C8; font: 700 14px/1 "Lucida Console", Consolas, "Courier New", monospace; text-transform: uppercase; letter-spacing: 1px;
+  border: 2px solid; border-color: #fff #555 #555 #fff; box-shadow: 3px 3px 0 #000; border-radius: 0;
+}
+.doom-go:hover:not(:disabled) { background: #E0E0E0; }
+.doom-go:active:not(:disabled) { border-color: #555 #fff #fff #555; box-shadow: 1px 1px 0 #000; transform: translate(2px, 2px); }
+.doom-go:focus-visible { outline: 1px dotted #FFD34D; outline-offset: 3px; }
+.doom-go:disabled { color: #6E6A62; cursor: progress; }
+.doom-go kbd { font-size: 11px; padding: 1px 5px; }
+
+.doom-note { margin: 0; min-height: 1.45em; color: #FFD34D; font-size: 12px; }
+.doom-start.loading .doom-note::after { content: "_"; animation: doom-caret 1s steps(1) infinite; }   /* a DOS cursor while it loads */
+@keyframes doom-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .doom-start.loading .doom-note::after { animation: none; } }
+
+/* Keys: dark bevelled keycaps, two columns */
+.doom-keys { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); justify-content: center; gap: 6px 18px; margin: 4px 0 0; text-align: left; }
+.doom-keys div { display: flex; align-items: center; gap: 8px; }
+.doom-keys dt { display: flex; gap: 3px; }
+.doom-keys dd { margin: 0; color: #B9B4A9; font-size: 12px; }
+.doom-start kbd {
+  display: inline-block; min-width: 22px; padding: 2px 5px; text-align: center; color: #E8E4DA; background: #2A2723;
+  font: 700 11px/1.2 "Lucida Console", Consolas, monospace; border: 1px solid; border-color: #6E6A62 #0A0908 #0A0908 #6E6A62;
+  box-shadow: 0 2px 0 #000; border-radius: 0;
+}
+.doom-go kbd { color: #000; background: #E8E8E8; border-color: #fff #777 #777 #fff; box-shadow: none; }
+.doom-hint, .doom-touch { margin: 2px 0 0; max-width: 380px; color: #8A857B; font-size: 11px; }
+
+/* Status bar: the Explorer's (.ex-status, css/apps/explorer.css); the state takes the spare width */
+.doom-status { flex: none; }
+.doom-status .doom-st-left { flex: 1 1 auto; min-width: 0; }
+.doom-status .doom-st-right { flex: none; }
+
+@media (max-width: 420px) {
+  .doom-title { font-size: 42px; letter-spacing: 5px; }
+  .doom-keys { grid-template-columns: minmax(0, auto); }
+}
+
+html[data-theme="zune"] .doom-toolbar .xc-tb[aria-pressed="true"] { border-color: #1B1B1E #55555C #55555C #1B1B1E; background: #1B1B1E; }

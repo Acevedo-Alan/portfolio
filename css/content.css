@@ -4,19 +4,10 @@
   padding-bottom: 6px; margin-bottom: 14px; border-bottom: 1px solid #C5D0EE;
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  margin: -16px -20px 16px; padding: 18px 20px;
-  background: linear-gradient(90deg, #1C52D8, #5C92F0); color: #fff;
-}
-.hero-name { font: italic 700 30px/1.1 var(--title); text-shadow: 2px 2px 0 rgba(0, 0, 40, .4); }
-.hero-role { margin-top: 4px; font-size: 13.5px; color: #E8F0FF; }
-
 .info-card { border: 1px solid #7F9DB9; background: #F6F8FD; padding: 12px 14px; }
 .meta-row { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 8px; }
 .meta-row .label { color: #555; margin-right: 4px; }
 .meta-row .label::after { content: ":"; }
-.hero-bio { line-height: 1.8; max-width: 62ch; }
 
 /* ---------- Experience & projects (task-pane style groups) ---------- */
 .proj-card { border: 1px solid #7F9DB9; margin-bottom: 16px; padding-bottom: 12px; background: #fff; }
@@ -52,35 +43,28 @@
 
 /* HEXA title: one letter at a time lights up, wave travels H->E->X->A->H...
    Each letter's flash color rotates through all 6 swatch colors from lap to
-   lap (12-beat pattern = lcm(4 letters, 6 colors)). */
+   lap (12-beat pattern = lcm(4 letters, 6 colors)). The shades are dark enough to read on the
+   light-blue header band (at least 4.5:1 against #C6D3F7). */
+.hexa-wave { --hx1: #AA2D26; --hx2: #6F4D8D; --hx3: #1B6A1B; --hx4: #7A5400; --hx5: #A0325C; --hx6: #195DA0; }
 .hexa-wave span { display: inline-block; animation-duration: 4.8s; animation-iteration-count: infinite; animation-timing-function: linear; }
 .hexa-wave span:nth-child(1) { animation-name: hexa-wave-h; }
 .hexa-wave span:nth-child(2) { animation-name: hexa-wave-e; }
 .hexa-wave span:nth-child(3) { animation-name: hexa-wave-x; }
 .hexa-wave span:nth-child(4) { animation-name: hexa-wave-a; }
 @keyframes hexa-wave-h {
-  0%, 100% { color: var(--link); } 3.33% { color: #F25C54; } 10% { color: var(--link); }
-  36.66% { color: #B491C8; } 43.33% { color: var(--link); } 70% { color: #2E9A2E; } 76.67% { color: var(--link); }
+  0%, 100% { color: var(--link); } 3.33% { color: var(--hx1); } 10% { color: var(--link); }
+  36.66% { color: var(--hx2); } 43.33% { color: var(--link); } 70% { color: var(--hx3); } 76.67% { color: var(--link); }
 }
 @keyframes hexa-wave-e {
-  0%, 100% { color: var(--link); } 11.66% { color: #D99A00; } 18.33% { color: var(--link); }
-  45% { color: #F2789F; } 51.67% { color: var(--link); } 78.33% { color: #2A86D6; } 85% { color: var(--link); }
+  0%, 100% { color: var(--link); } 11.66% { color: var(--hx4); } 18.33% { color: var(--link); }
+  45% { color: var(--hx5); } 51.67% { color: var(--link); } 78.33% { color: var(--hx6); } 85% { color: var(--link); }
 }
 @keyframes hexa-wave-x {
-  0%, 100% { color: var(--link); } 20% { color: #2E9A2E; } 26.67% { color: var(--link); }
-  53.33% { color: #F25C54; } 60% { color: var(--link); } 86.66% { color: #B491C8; } 93.33% { color: var(--link); }
+  0%, 100% { color: var(--link); } 20% { color: var(--hx3); } 26.67% { color: var(--link); }
+  53.33% { color: var(--hx1); } 60% { color: var(--link); } 86.66% { color: var(--hx2); } 93.33% { color: var(--link); }
 }
 @keyframes hexa-wave-a {
-  0%, 100% { color: var(--link); } 28.33% { color: #2A86D6; } 35% { color: var(--link); }
-  61.67% { color: #D99A00; } 68.33% { color: var(--link); } 95% { color: #F2789F; }
+  0%, 100% { color: var(--link); } 28.33% { color: var(--hx6); } 35% { color: var(--link); }
+  61.67% { color: var(--hx4); } 68.33% { color: var(--link); } 95% { color: var(--hx5); }
 }
 @media (prefers-reduced-motion: reduce) { .hexa-wave span { animation: none; } }
-
-/* ---------- Education ---------- */
-
-
-/* Download CV: a one-click button on the first window */
-.cv-row { margin: 10px 0 0; }
-.cv-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; text-decoration: none; color: #000; font-weight: 700; }
-.cv-btn img { width: 18px; height: 18px; }
-.cv-btn:hover, .cv-btn:focus-visible { border-color: #E5A93A; box-shadow: inset 0 0 0 1px #FFC83C; outline: none; }

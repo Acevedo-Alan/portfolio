@@ -1,0 +1,104 @@
+/* ---------- Explorer header: menu bar, standard toolbar, address bar ----------
+   Built by js/shell/explorerChrome.js for apps with `explorer: true`. Three stacked bars that never
+   shrink, so only the window body scrolls. Win32 reading: Tahoma 11px, smoothing off where allowed. */
+
+.xc {
+  flex: none; position: relative; z-index: 3; color: #000; background: var(--beige);
+  font: 11px/1.2 Tahoma, "Segoe UI", sans-serif; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
+}
+.xc > * { flex-shrink: 0; }
+
+/* ----- 1. Menu bar ----- */
+.xc-menubar {
+  display: flex; align-items: stretch; height: 22px; padding: 0 2px;
+  background: var(--beige); border-bottom: 1px solid #D6D2C2; box-shadow: 0 1px 0 #fff;
+}
+.xc-menu-wrap { position: relative; display: flex; }
+.xc-mb {
+  padding: 0 7px; color: #000; font: inherit; background: none; border: 0; cursor: default;
+}
+.xc-mb:hover, .xc-mb[aria-expanded="true"], .xc-mb:focus-visible { background: #316AC5; color: #fff; outline: none; }
+
+.xc-menu {
+  position: absolute; left: 0; top: 100%; z-index: 40; min-width: 170px; margin: 0; padding: 2px; list-style: none;
+  background: #fff; border: 1px solid #ACA899; box-shadow: 2px 2px 2px rgba(0, 0, 0, .28);    /* XP: short and hard */
+}
+.xc-menu[hidden] { display: none; }
+.xc-menu [role^="menuitem"] {
+  position: relative; width: 100%; display: block; padding: 4px 18px 4px 24px; color: #000; font: inherit; text-align: left;
+  text-decoration: none; white-space: nowrap; background: none; border: 0; cursor: default;
+}
+.xc-menu [role^="menuitem"]:hover, .xc-menu [role^="menuitem"]:focus-visible { background: #316AC5; color: #fff; outline: none; }
+/* the shortcut, right-aligned in its own column */
+.xc-menu [role^="menuitem"]:has(kbd) { display: flex; justify-content: space-between; gap: 28px; }
+.xc-menu kbd { font: inherit; color: inherit; }
+.xc-msep { height: 0; margin: 3px 2px; border-top: 1px solid #ACA899; border-bottom: 1px solid #fff; }
+.xc-dot { position: absolute; left: 9px; top: 50%; width: 5px; height: 5px; margin-top: -2px; border-radius: 50%; background: currentColor; display: none; }
+.xc-menu [aria-checked="true"] .xc-dot { display: block; }
+
+/* ----- 2. Standard toolbar ----- */
+.xc-toolbar {
+  display: flex; align-items: center; gap: 1px; padding: 2px 4px; min-width: 0; overflow: hidden;
+  background: linear-gradient(#FBFBF9, #F2F0E6 60%, #ECE9D8); border-bottom: 1px solid #D6D2C2; box-shadow: 0 1px 0 #fff;
+}
+.xc-tb {
+  display: flex; align-items: center; gap: 4px; flex: none; padding: 2px 6px 2px 3px; color: #000; font: inherit;
+  background: none; border: 1px solid transparent; border-radius: 3px; cursor: var(--hand); white-space: nowrap;
+}
+.xc-tb img { width: 24px; height: 24px; flex: none; display: block; }
+.xc-tb:hover:not(:disabled) { border-color: #fff #ACA899 #ACA899 #fff; background: linear-gradient(#fff, #F3F2EB); box-shadow: 0 0 0 1px rgba(172, 168, 153, .35); }
+.xc-tb:active:not(:disabled) { border-color: #ACA899 #fff #fff #ACA899; background: linear-gradient(#E3E1D6, #ECEBE5); padding: 3px 5px 1px 4px; }
+.xc-tb:disabled { color: #ACA899; cursor: default; }
+.xc-tb:disabled img { filter: grayscale(1); opacity: .45; }
+.xc-tb:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+.xc-sep { flex: none; width: 0; height: 24px; margin: 0 3px; border-left: 1px solid #ACA899; border-right: 1px solid #fff; }
+
+/* ----- 3. Address bar ----- */
+.xc-addr {
+  position: relative; display: flex; align-items: center; gap: 5px; padding: 2px 4px 3px;
+  background: var(--beige); border-bottom: 1px solid #ACA899;
+}
+.xc-addr label { flex: none; color: #444; padding: 0 2px; }
+.xc-addr-box {
+  flex: 1; min-width: 0; height: 20px; display: flex; align-items: center; gap: 4px; padding: 0 3px;
+  background: #fff; border: 1px solid #7F9DB9;
+}
+.xc-addr-ico { display: flex; flex: none; }
+.xc-addr-box img { width: 16px; height: 16px; flex: none; }
+.xc-msep[hidden], .xc-menu li[hidden] { display: none; }
+.xc-addr-box input {
+  flex: 1; min-width: 0; height: 100%; padding: 0; color: #000; font: inherit; background: none; border: 0; outline: none;
+}
+.xc-addr-box:focus-within { border-color: #316AC5; }
+.xc-addr-box input[aria-invalid="true"] { color: #B00000; }
+.xc-go {
+  flex: none; display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px 0 2px; color: #000; font: inherit;
+  background: none; border: 1px solid transparent; border-radius: 3px; cursor: var(--hand);
+}
+.xc-go svg { width: 16px; height: 16px; flex: none; }
+.xc-go:hover { border-color: #fff #ACA899 #ACA899 #fff; background: linear-gradient(#fff, #F3F2EB); }
+.xc-go:active { border-color: #ACA899 #fff #fff #ACA899; background: #E3E1D6; }
+.xc-go:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+
+/* "Windows can't find ..." balloon under the address field */
+.xc-tip {
+  position: absolute; left: 70px; top: calc(100% + 4px); z-index: 41; max-width: min(360px, 80%); padding: 6px 9px;
+  background: #FFFFE1; color: #000; border: 1px solid #000; border-radius: 4px; box-shadow: 2px 2px 3px rgba(0, 0, 0, .3);
+}
+.xc-tip[hidden] { display: none; }
+.xc-tip::before {
+  content: ""; position: absolute; left: 14px; top: -7px; width: 10px; height: 10px; background: #FFFFE1;
+  border-left: 1px solid #000; border-top: 1px solid #000; transform: rotate(45deg);
+}
+
+/* Ver > Actualizar: the body blinks like an Explorer refresh */
+.win-body.xc-refreshing { visibility: hidden; }
+
+/* A dialog-style window (Sobre mí) keeps its beige body right under the header */
+.window.dialog .xc + .win-body { border-top: 0; }
+
+@media (max-width: 560px) {
+  .xc-tb span { display: none; }
+  .xc-tb { padding: 2px 3px; }
+  .xc-go span { display: none; }
+}

@@ -33,6 +33,7 @@ export class BoardMesh {
   squares = [];
   #materials = createBoardMaterials();
   #labelTextures = [];
+  #labels = new THREE.Group();
 
   constructor() {
     const { light, dark, frame } = this.#materials;
@@ -72,24 +73,37 @@ export class BoardMesh {
     this.#addLabels(offset);
   }
 
-  /** Letters a-h along the bottom edge and numbers 1-8 along the left, as sprites so they face the camera from any side. */
+  /** Shows or hides the a-h / 1-8 coordinates on the frame. */
+  setLabelsVisible(visible) { this.#labels.visible = visible; }
+
+  /**
+   * Letters a-h along the bottom edge and numbers 1-8 along the left, as sprites so they face the
+   * camera from any side. Cream-gold with a dark brown outline, so they read on the wood even far
+   * away in perspective.
+   */
   #addLabels(edge) {
+    this.group.add(this.#labels);
     const label = (text, x, z) => {
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 64;
+      canvas.width = canvas.height = 128;
       const g = canvas.getContext('2d');
-      g.font = '700 44px Tahoma, Verdana, sans-serif';
+      g.font = '700 84px Tahoma, Verdana, sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillStyle = '#E8D9B8';
-      g.fillText(text, 32, 34);
+      g.lineJoin = 'round';
+      g.lineWidth = 14;
+      g.strokeStyle = 'rgba(38, 22, 8, .9)';
+      g.strokeText(text, 64, 68);
+      g.fillStyle = '#F6DE9C';
+      g.fillText(text, 64, 68);
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
       this.#labelTextures.push(texture);
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
-      sprite.scale.setScalar(0.3);
-      sprite.position.set(x, 0.07, z);
-      this.group.add(sprite);
+      sprite.scale.setScalar(0.46);
+      sprite.position.set(x, 0.09, z);
+      this.#labels.add(sprite);
     };
     for (let i = 0; i < 8; i++) {
       label(String.fromCharCode(97 + i), (i - 3.5) * SQUARE, edge);

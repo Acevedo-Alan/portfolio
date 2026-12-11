@@ -3,14 +3,24 @@
  * The angles are limited so you can't dive under the board or lose it. Movement eases toward
  * the target values, so it feels smooth. It reports whether the last pointer press was a drag,
  * so picking can tell a click from a turn of the camera.
+ *
+ * The distance fits the board to the canvas: a narrow window moves the camera back so the whole
+ * board shows. The wheel scales that fitted distance. setTopView(true) eases to a view from
+ * straight above (2D-like, nothing hides what stands behind it); there, dragging only turns
+ * the board.
  */
 
 import * as THREE from './three.js';
 
-const MIN_POLAR = THREE.MathUtils.degToRad(20);
-const MAX_POLAR = THREE.MathUtils.degToRad(72);
-const MIN_DISTANCE = 8;
-const MAX_DISTANCE = 18;
+const { degToRad, clamp } = THREE.MathUtils;
+const MIN_POLAR = degToRad(20);
+const MAX_POLAR = degToRad(72);
+const HOME_POLAR = degToRad(52);
+const FOCUS_POLAR = degToRad(46);
+const TOP_POLAR = 0.012;        // not 0: lookAt needs a direction that isn't parallel to "up"
+const BOARD_HALF = 4.9;         // half the board with its frame, in world units
+const MIN_ZOOM = 0.65;
+const MAX_ZOOM = 1.4;
 const DRAG_PIXELS = 5;          // moving less than this is a click, not a drag
 
 export class CameraRig {
@@ -22,8 +32,13 @@ export class CameraRig {
   autoOrbit = false;
 
   #canvas;
-  #azimuth = 0;  #polar = THREE.MathUtils.degToRad(52);  #distance = 13;
-  #goalAzimuth = 0;  #goalPolar = this.#polar;  #goalDistance = this.#distance;
+  #aspect = 1;
+  #top = false;               // view from straight above
+  #focus = false;             // closing in on a square (the end-of-game orbit)
+  #zoom = 1;                  // the wheel: a factor on the fitted distance
+  #userPolar = HOME_POLAR;    // the tilt the player chose by dragging
+  #azimuth = 0;  #polar = HOME_POLAR;  #distance = 13;
+  #goalAzimuth = 0;
   #pointer = null;            // { id, x, y, startX, startY } while a button is held
   #target = new THREE.Vector3();
   #goalTarget = new THREE.Vector3();
@@ -40,12 +55,28 @@ export class CameraRig {
     on('pointerup', (e) => this.#up(e));
     on('pointercancel', (e) => this.#up(e));
     on('wheel', (e) => this.#wheel(e), { passive: false });
+    this.#distance = this.#fitDistance();
     this.update(1);
   }
 
   setAspect(aspect) {
+    this.#aspect = aspect;
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Eases to the view from straight above (true) or back to the 3D perspective (false). */
+  setTopView(on) { this.#top = Boolean(on); }
+  get topView() { return this.#top; }
+
+  /** How far back the camera must be for the whole board to fit, at the current tilt and window shape. */
+  #fitDistance() {
+    const tanV = Math.tan(degToRad(this.camera.fov / 2));
+    const tanH = tanV * this.#aspect;
+    if (this.#top) return BOARD_HALF / Math.min(tanV, tanH) + 1.2;          // + room for the height of the pieces
+    // In perspective the near edge is closer to the camera than the center (by about BOARD_HALF * sin(tilt)),
+    // so it is the widest thing on screen: keep it inside the horizontal field of view.
+    return Math.max(13, BOARD_HALF * Math.sin(HOME_POLAR) + BOARD_HALF / tanH);
   }
 
   /** Keeps the angles within one turn, so going back to a side never spins several times. */
@@ -60,19 +91,19 @@ export class CameraRig {
 
   /** Eases toward a point on the board and a little closer to it; null goes back to the whole board. */
   focusOn(point) {
-    if (point) {
-      this.#goalTarget.copy(point).multiplyScalar(0.5);
-      this.#goalDistance = 9.5;
-      this.#goalPolar = THREE.MathUtils.degToRad(46);
-    } else {
-      this.#goalTarget.set(0, 0, 0);
-      this.#goalDistance = 13;
-      this.#goalPolar = THREE.MathUtils.degToRad(52);
-    }
+    this.#focus = Boolean(point);
+    if (point) this.#goalTarget.copy(point).multiplyScalar(0.5);
+    else this.#goalTarget.set(0, 0, 0);
   }
 
-  /** Stops the orbit and returns to the default view (a new game starts). */
-  release() { this.autoOrbit = false; this.focusOn(null); this.#unwind(); }
+  /** Stops the orbit and returns to the default view (a new game starts). The top view, if on, stays. */
+  release() {
+    this.autoOrbit = false;
+    this.focusOn(null);
+    this.#userPolar = HOME_POLAR;
+    this.#zoom = 1;
+    this.#unwind();
+  }
 
   #down(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -88,7 +119,7 @@ export class CameraRig {
     if (Math.hypot(e.clientX - p.startX, e.clientY - p.startY) > DRAG_PIXELS) this.dragged = true;
     if (!this.dragged) return;
     this.#goalAzimuth -= (e.clientX - p.x) * 0.006;
-    this.#goalPolar = THREE.MathUtils.clamp(this.#goalPolar - (e.clientY - p.y) * 0.004, MIN_POLAR, MAX_POLAR);
+    if (!this.#top) this.#userPolar = clamp(this.#userPolar - (e.clientY - p.y) * 0.004, MIN_POLAR, MAX_POLAR);
     p.x = e.clientX;
     p.y = e.clientY;
   }
@@ -102,16 +133,18 @@ export class CameraRig {
 
   #wheel(e) {
     e.preventDefault();
-    this.#goalDistance = THREE.MathUtils.clamp(this.#goalDistance * (1 + Math.sign(e.deltaY) * 0.08), MIN_DISTANCE, MAX_DISTANCE);
+    this.#zoom = clamp(this.#zoom * (1 + Math.sign(e.deltaY) * 0.08), MIN_ZOOM, MAX_ZOOM);
   }
 
   /** @param {number} k how much of the remaining distance to cover this frame (0..1) */
   update(k, dt = 0) {
     if (this.autoOrbit && !this.#pointer) this.#goalAzimuth += dt * 0.4;
+    const goalPolar = this.#top ? TOP_POLAR : this.#focus ? FOCUS_POLAR : this.#userPolar;
+    const goalDistance = this.#focus && !this.#top ? 9.5 : this.#fitDistance() * this.#zoom;
     this.#target.lerp(this.#goalTarget, k);
     this.#azimuth += (this.#goalAzimuth - this.#azimuth) * k;
-    this.#polar += (this.#goalPolar - this.#polar) * k;
-    this.#distance += (this.#goalDistance - this.#distance) * k;
+    this.#polar += (goalPolar - this.#polar) * k;
+    this.#distance += (goalDistance - this.#distance) * k;
     const flat = Math.sin(this.#polar) * this.#distance;
     this.camera.position.set(this.#target.x + Math.sin(this.#azimuth) * flat, this.#target.y + Math.cos(this.#polar) * this.#distance, this.#target.z + Math.cos(this.#azimuth) * flat);
     this.camera.lookAt(this.#target);

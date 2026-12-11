@@ -73,7 +73,7 @@ export function openBurnWizard() {
 
   async function done() {
     const ok = await published;
-    play('ding');
+    play(ok ? 'tada' : 'ding');                 // the CV came out of the burner: the classic Windows fanfare
     if (ok) {
       download();
       wiz.setPage({

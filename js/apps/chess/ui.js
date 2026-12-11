@@ -11,7 +11,9 @@
  * can't be reused. If the engine can't start (file://, blocked Worker), the game still works for
  * two players (without move feedback).
  *
- * The menu bar reuses the Solitaire menu styles (.sol-menubar, .sol-dd, .sol-item, ...).
+ * The menu bar reuses the Solitaire menu styles (.sol-menubar, .sol-dd, .sol-item, ...) and the toolbar
+ * the Explorer's (.xc-toolbar, .xc-tb). Game: new, undo, resign, level, side. View (remembered): the
+ * side panel, the board coordinates and the top (2D-like) camera, also on the toolbar.
  */
 
 import { $, $$, icon } from '../../core/dom.js';
@@ -71,19 +73,39 @@ const MENU = [
   { key: 'chess-exit', act: 'exit' },
 ];
 
+/** View: checkable items, remembered between visits (see VIEW_KEYS). */
+const VIEW_MENU = [
+  { key: 'chess-v-panel', act: 'toggle:panel', check: true },
+  { key: 'chess-v-coords', act: 'toggle:coords', check: true },
+  { sep: true },
+  { key: 'chess-v-top', act: 'toggle:top', check: true },
+];
+const VIEW_KEYS = { panel: 'portfolio-chess-panel', coords: 'portfolio-chess-coords', top: 'portfolio-chess-top' };
+const VIEW_DEFAULTS = { panel: true, coords: true, top: false };
+
+const menuItems = (items) => items.map((item) => (item.sep
+  ? '<li class="sol-sep" role="separator"><hr></li>'
+  : `<li role="none"><button type="button" class="sol-item" role="${item.radio ? 'menuitemradio' : item.check ? 'menuitemcheckbox' : 'menuitem'}" data-act="${item.act}"><span class="sol-check" aria-hidden="true"></span><span data-i18n="${item.key}"></span><kbd>${item.hint || ''}</kbd></button></li>`)).join('');
+
+const menu = (name, items) => `
+      <div class="sol-menu">
+        <button type="button" class="sol-mbtn" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-i18n="chess-menu-${name}"></button>
+        <ul class="sol-dd" role="menu" hidden>${menuItems(items)}</ul>
+      </div>`;
+
+const toolButton = (act, iconId, key, hint = '') => `<button type="button" class="xc-tb" data-tool="${act}"${hint ? ` aria-keyshortcuts="${hint}"` : ''}>${icon(iconId)}<span data-i18n="${key}"></span></button>`;
+
 export function mount() {
   const root = $('#win-chess .chess-body');
   const win = $('#win-chess');
   root.innerHTML = `
-    <div class="sol-menubar" role="menubar" data-i18n-label="chess-menubar">
-      <div class="sol-menu">
-        <button type="button" class="sol-mbtn" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-i18n="chess-menu-game"></button>
-        <ul class="sol-dd" role="menu" hidden>
-          ${MENU.map((item) => (item.sep
-    ? '<li class="sol-sep" role="separator"><hr></li>'
-    : `<li role="none"><button type="button" class="sol-item" role="${item.radio ? 'menuitemradio' : 'menuitem'}" data-act="${item.act}"><span class="sol-check" aria-hidden="true"></span><span data-i18n="${item.key}"></span><kbd>${item.hint || ''}</kbd></button></li>`)).join('')}
-        </ul>
-      </div>
+    <div class="sol-menubar" role="menubar" data-i18n-label="chess-menubar">${menu('game', MENU)}${menu('view', VIEW_MENU)}
+    </div>
+    <div class="xc-toolbar chess-toolbar" role="toolbar" data-i18n-label="chess-tb-label">
+      ${toolButton('new', 'generic-document', 'chess-tb-new', 'F2')}
+      ${toolButton('undo', 'back', 'chess-undo', 'Control+Z')}
+      <span class="xc-sep" aria-hidden="true"></span>
+      ${toolButton('top', 'display-properties', 'chess-tb-2d')}
     </div>
     <div class="chess-main">
       <div class="chess-stage" id="chess-stage">
@@ -109,16 +131,22 @@ export function mount() {
           </div>
         </div>
       </div>
-      <aside class="chess-moves" aria-labelledby="chess-moves-title">
-        <h3 id="chess-moves-title" data-i18n="chess-moves"></h3>
-        <ol class="chess-list" id="chess-list"></ol>
-        <div class="chess-tray" id="chess-tray">
+      <div class="chess-divider" aria-hidden="true"></div>
+      <aside class="chess-side">
+        <fieldset class="group chess-caps">
+          <legend data-i18n="chess-captured"></legend>
           <div class="chess-cap" data-side="w"><span class="chess-cap-name" data-i18n="chess-tray-w"></span><span class="chess-cap-pieces"></span><span class="chess-cap-diff"></span></div>
           <div class="chess-cap" data-side="b"><span class="chess-cap-name" data-i18n="chess-tray-b"></span><span class="chess-cap-pieces"></span><span class="chess-cap-diff"></span></div>
-        </div>
+        </fieldset>
+        <fieldset class="group chess-movesbox">
+          <legend id="chess-moves-title" data-i18n="chess-moves"></legend>
+          <ol class="chess-list" id="chess-list" aria-labelledby="chess-moves-title"></ol>
+        </fieldset>
       </aside>
     </div>
-    <div class="chess-status" id="chess-status" role="status" aria-live="polite"></div>`;
+    <div class="chess-status" role="status" aria-live="polite">
+      <span id="chess-status"></span><span class="chess-st-level"></span><span class="chess-st-side"></span><span class="chess-st-move"></span>
+    </div>`;
   translate(root);
 
   const stage = $('#chess-stage', root);
@@ -135,12 +163,20 @@ export function mount() {
   const overClose = $('#chess-over-x', root);
   const caps = { w: $('.chess-cap[data-side="w"]', root), b: $('.chess-cap[data-side="b"]', root) };
   const statusEl = $('#chess-status', root);
-  const menuButton = $('.sol-mbtn', root);
-  const dropdown = $('.sol-dd', root);
+  const cells = { level: $('.chess-st-level', root), side: $('.chess-st-side', root), move: $('.chess-st-move', root) };
+  const menus = $$('.sol-menu', root);
+  const sidePanel = $('.chess-side', root);
+  const divider = $('.chess-divider', root);
+  const tools = { new: $('[data-tool="new"]', root), undo: $('[data-tool="undo"]', root), top: $('[data-tool="top"]', root) };
 
   let level = storage.get(K_LEVEL, 'medium');
   if (!(level in LEVELS)) level = 'medium';
   let side = storage.get(K_SIDE, 'w') === 'b' ? 'b' : 'w';
+  /** View settings: { panel, coords, top }, each true / false. */
+  const view = Object.fromEntries(Object.entries(VIEW_KEYS).map(([name, key]) => {
+    const stored = storage.get(key, null);
+    return [name, stored === null ? VIEW_DEFAULTS[name] : stored === '1'];
+  }));
 
   let renderer = null;
   let canvas = null;
@@ -235,17 +271,50 @@ export function mount() {
   }
 
   function paintMenu() {
+    const canUndo = !busy && game && game.canUndo;
     $$('.sol-item', root).forEach((item) => {
       const [kind, value] = item.dataset.act.split(':');
-      if (item.dataset.act === 'undo') item.disabled = busy || !game || !game.canUndo;
+      if (item.dataset.act === 'undo') item.disabled = !canUndo;
       if (item.dataset.act === 'resign') item.disabled = busy || !game || over();
       if (kind === 'side') item.disabled = !versusEngine();
-      if (item.getAttribute('role') === 'menuitemradio') {
-        const on = kind === 'level' ? value === level : value === side;
+      const role = item.getAttribute('role');
+      if (role === 'menuitemradio' || role === 'menuitemcheckbox') {
+        const on = kind === 'level' ? value === level : kind === 'side' ? value === side : view[value];
         item.setAttribute('aria-checked', String(on));
-        $('.sol-check', item).textContent = on ? '●' : '';
+        $('.sol-check', item).textContent = on ? (role === 'menuitemradio' ? '●' : '✓') : '';
       }
     });
+    // Toolbar: Undo greys out with nothing to undo; the camera button says where it goes and stays pressed in the top view.
+    tools.undo.disabled = !canUndo;
+    tools.top.setAttribute('aria-pressed', String(view.top));
+    const topLabel = $('span', tools.top);
+    topLabel.dataset.i18n = view.top ? 'chess-tb-3d' : 'chess-tb-2d';
+    topLabel.textContent = t(topLabel.dataset.i18n);
+    tools.new.title = `${t('chess-new')} (F2)`;
+    tools.undo.title = `${t('chess-undo')} (Ctrl+Z)`;
+    tools.top.title = t(view.top ? 'chess-tb-3d' : 'chess-tb-2d');
+  }
+
+  /** The status bar: whose turn on the left, then level, side and move number in their own cells. */
+  function paintStatus() {
+    statusEl.textContent = statusText();
+    const playing = Boolean(game);
+    cells.level.textContent = playing ? t('chess-st-level', { l: versusEngine() ? t(`chess-lv-${level}`) : '—' }) : '';
+    cells.side.textContent = !playing ? '' : versusEngine() ? t('chess-st-side', { s: t(human === 'w' ? 'chess-tray-w' : 'chess-tray-b') }) : t('chess-st-2p');
+    cells.move.textContent = playing ? t('chess-st-move', { n: Math.floor(game.history().length / 2) + 1 }) : '';
+  }
+
+  /** Applies the View settings to the window and the 3D scene. */
+  function applyView() {
+    sidePanel.hidden = divider.hidden = !view.panel;
+    if (renderer) { renderer.setCoordinates(view.coords); renderer.setTopView(view.top); }
+    paintMenu();
+  }
+
+  function toggleView(name) {
+    view[name] = !view[name];
+    storage.set(VIEW_KEYS[name], view[name] ? '1' : '0');
+    applyView();
   }
 
   function refresh() {
@@ -255,7 +324,7 @@ export function mount() {
     const mate = end && end.reason === 'mate' ? game.checkedKing() : null;       // the king that was mated glows red
     renderer.highlights.set({ selected, targets, last, check: mate ? null : game.checkedKing(), mate });
     renderer.pieces.setLifted(selected);
-    statusEl.textContent = statusText();
+    paintStatus();
     paintMoves();
     paintMenu();
   }
@@ -533,6 +602,7 @@ export function mount() {
       game = new ChessGame();
       renderer.onSquareClick = onSquare;
       renderer.onSquareHover = onHover;
+      applyView();
       sounds = new ChessSounds();
       sounds.load();
     } catch (e) {
@@ -579,30 +649,48 @@ export function mount() {
     resigned = null;
     hideTip();
     say('');
-    statusEl.textContent = '';
+    paintStatus();
+    paintMenu();
     list.replaceChildren();
   }
 
-  // ---------- Menu ----------
+  // ---------- Menus (Game, View) ----------
 
-  const menuIsOpen = () => menuButton.getAttribute('aria-expanded') === 'true';
-  function closeMenu() { menuButton.setAttribute('aria-expanded', 'false'); dropdown.hidden = true; }
-  function openMenu(focusFirst = false) {
+  let openWrap = null;                                      // the .sol-menu whose dropdown is showing
+  const menuIsOpen = () => openWrap !== null;
+  function closeMenu() {
+    if (!openWrap) return;
+    $('.sol-mbtn', openWrap).setAttribute('aria-expanded', 'false');
+    $('.sol-dd', openWrap).hidden = true;
+    openWrap = null;
+  }
+  function openMenu(wrap, focusFirst = false) {
+    closeMenu();
     paintMenu();
-    menuButton.setAttribute('aria-expanded', 'true');
-    dropdown.hidden = false;
-    if (focusFirst) $('.sol-item:not(:disabled)', dropdown)?.focus();
+    openWrap = wrap;
+    $('.sol-mbtn', wrap).setAttribute('aria-expanded', 'true');
+    $('.sol-dd', wrap).hidden = false;
+    if (focusFirst) $('.sol-item:not(:disabled)', wrap)?.focus();
   }
 
-  menuButton.addEventListener('click', () => (menuIsOpen() ? closeMenu() : openMenu()));
-  menuButton.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openMenu(true); }
-  });
-  dropdown.addEventListener('keydown', (e) => {
-    const items = $$('.sol-item:not(:disabled)', dropdown);
-    const at = items.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown') { e.preventDefault(); items[(at + 1) % items.length].focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(at - 1 + items.length) % items.length].focus(); }
+  menus.forEach((wrap, i) => {
+    const button = $('.sol-mbtn', wrap);
+    const dropdown = $('.sol-dd', wrap);
+    button.addEventListener('click', () => (openWrap === wrap ? closeMenu() : openMenu(wrap)));
+    button.addEventListener('pointerenter', () => { if (openWrap && openWrap !== wrap) openMenu(wrap); });   // slide along the bar, like Win32
+    button.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openMenu(wrap, true); }
+    });
+    dropdown.addEventListener('keydown', (e) => {
+      const items = $$('.sol-item:not(:disabled)', dropdown);
+      const at = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); items[(at + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(at - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        openMenu(menus[(i + (e.key === 'ArrowRight' ? 1 : -1) + menus.length) % menus.length], true);
+      }
+    });
   });
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#win-chess .sol-menubar')) closeMenu(); });
   bus.on('window:focused', ({ id }) => { if (id !== 'chess') closeMenu(); });
@@ -615,21 +703,26 @@ export function mount() {
   };
   $$('.sol-item', root).forEach((item) => {
     item.addEventListener('click', () => {
+      const wrap = item.closest('.sol-menu');
       closeMenu();
-      menuButton.focus();
+      $('.sol-mbtn', wrap).focus();
       const [kind, value] = item.dataset.act.split(':');
-      if (kind === 'level') { level = value; storage.set(K_LEVEL, level); paintMenu(); }
+      if (kind === 'level') { level = value; storage.set(K_LEVEL, level); paintMenu(); paintStatus(); }
       else if (kind === 'side') { side = value; storage.set(K_SIDE, side); if (renderer) newGame(); else paintMenu(); }
+      else if (kind === 'toggle') toggleView(value);
       else actions[kind]();
     });
   });
+  tools.new.addEventListener('click', actions.new);
+  tools.undo.addEventListener('click', undo);
+  tools.top.addEventListener('click', () => toggleView('top'));
 
   // F2 starts a new game, Ctrl+Z undoes, Esc closes the picker or the menu (keyboard.js leaves Esc to us while they are open).
   win.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!overEl.hidden) { e.preventDefault(); if (bannerFor === 'result') dismissBanner(); else closeBanner(); }
       else if (!promoEl.hidden) { e.preventDefault(); closePromotion(); }
-      else if (menuIsOpen()) { e.preventDefault(); closeMenu(); menuButton.focus(); }
+      else if (menuIsOpen()) { e.preventDefault(); const wrap = openWrap; closeMenu(); $('.sol-mbtn', wrap).focus(); }
       return;
     }
     if (e.key === 'F2') { e.preventDefault(); actions.new(); return; }
@@ -639,7 +732,7 @@ export function mount() {
   bus.on('window:opened', ({ id }) => { if (id === 'chess') open(); });
   bus.on('window:closed', ({ id }) => { if (id === 'chess') close(); });
   bus.on('power:down', close);
-  bus.on('lang:changed', () => { if (game) { statusEl.textContent = statusText(); paintMoves(); } });
-  paintMenu();
+  bus.on('lang:changed', () => { paintStatus(); paintMenu(); if (game) paintMoves(); });
+  applyView();
   if (windows.getStatus('chess') !== 'closed') open();      // mount() runs after the first "opened" event
 }

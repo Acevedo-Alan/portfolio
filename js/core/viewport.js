@@ -5,7 +5,9 @@
 
 export const TASKBAR_H = 40;
 
-const MOBILE_QUERY = window.matchMedia('(max-width: 700px)');
+// Phones: narrow screens, and touch screens too short for floating windows (a phone held sideways).
+// Must match the query at the top of css/responsive.css.
+const MOBILE_QUERY = window.matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)');
 export const isMobile = () => MOBILE_QUERY.matches;
 
 /** Usable desktop area (everything above the taskbar). */

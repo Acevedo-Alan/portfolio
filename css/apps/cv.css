@@ -3,9 +3,18 @@
 .cv-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px 4px; background: var(--beige); border-bottom: 1px solid #ACA899; font-size: 12px; color: #000; }
 .cv-tb { display: inline-flex; align-items: center; gap: 5px; min-width: 24px; min-height: 24px; padding: 2px 7px; justify-content: center; border: 1px solid transparent; background: none; color: #000; font: 12px/1.3 var(--ui); text-decoration: none; cursor: var(--hand); }
 .cv-tb img { width: 16px; height: 16px; }
-.cv-tb:hover:not(:disabled), .cv-tb:focus-visible { border-color: #fff #808080 #808080 #fff; outline: none; }
-.cv-tb:active:not(:disabled) { border-color: #808080 #fff #fff #808080; }
-.cv-tb:disabled { color: #8A887C; }
+/* Win32 flat toolbar buttons: no border at rest, raised on hover, sunken while pressed (or toggled on), grey when disabled */
+.cv-tb { border-radius: 0; cursor: default; text-decoration: none; }
+.cv-tb:hover:not(:disabled) { border-color: #fff #ACA899 #ACA899 #fff; }
+.cv-tb:active:not(:disabled), .cv-tb[aria-pressed="true"] { border-color: #ACA899 #fff #fff #ACA899; background: rgba(0, 0, 0, .04); }
+.cv-tb:active:not(:disabled) > * { position: relative; left: 1px; top: 1px; }
+.cv-tb:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.cv-tb:disabled { color: #ACA899; text-shadow: 1px 1px 0 #fff; }
+/* the zoom in use, in a sunken read-only box between − and + */
+.cv-zoom {
+  min-width: 46px; padding: 1px 4px; text-align: center; background: #fff; color: #000; font: 11px/16px Tahoma, "Segoe UI", sans-serif;
+  border: 1px solid; border-color: #ACA899 #fff #fff #ACA899; box-shadow: inset 1px 1px 0 #716F64;
+}
 .cv-sep { align-self: stretch; width: 0; margin: 2px 4px; border-left: 1px solid #ACA899; border-right: 1px solid #fff; }
 .cv-viewer-tools { display: none; align-items: center; gap: 2px; }
 .cv-ready .cv-viewer-tools { display: inline-flex; }
@@ -13,9 +22,22 @@
 .cv-ready .cv-bar > .cv-sep { display: block; }
 .cv-pager { min-width: 48px; text-align: center; }
 .cv-desk { flex: 1; min-height: 0; overflow: auto; padding: 12px; text-align: center; }
+/* the classic XP scrollbar of the other windows (css/window.css), on the grey desk too */
+.cv-desk::-webkit-scrollbar { width: 17px; height: 17px; }
+.cv-desk::-webkit-scrollbar-track { background: #F4F3EE; border-left: 1px solid #E6E3D5; }
+.cv-desk::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #A9C3F5, #7FA3EC 50%, #A9C3F5); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #6A8CDC; }
+.cv-desk::-webkit-scrollbar-thumb:horizontal { background: linear-gradient(#A9C3F5, #7FA3EC 50%, #A9C3F5); }
+.cv-desk::-webkit-scrollbar-corner { background: #F4F3EE; }
+@supports not selector(::-webkit-scrollbar) { .cv-desk { scrollbar-color: #7FA3EC #F4F3EE; } }
 .cv-page { display: inline-block; background: #fff; box-shadow: 3px 3px 0 #000; vertical-align: top; }
 .cv-fallback { display: none; margin: 0; padding: 16px; background: #fff; color: #000; font-size: 13px; }
 .cv-failed .cv-desk { display: none; }
 .cv-failed .cv-fallback { display: block; }
 html[data-theme="zune"] .cv-bar { background: #2A2A2E; color: #ECECEC; border-color: #1B1B1E; }
 html[data-theme="zune"] .cv-tb { color: #ECECEC; }
+html[data-theme="zune"] .cv-tb:hover:not(:disabled) { border-color: #55555C #1B1B1E #1B1B1E #55555C; }
+html[data-theme="zune"] .cv-tb:active:not(:disabled), html[data-theme="zune"] .cv-tb[aria-pressed="true"] { border-color: #1B1B1E #55555C #55555C #1B1B1E; background: rgba(255, 255, 255, .05); }
+html[data-theme="zune"] .cv-tb:disabled { color: #6A6A72; text-shadow: none; }
+html[data-theme="zune"] .cv-zoom { background: #121214; color: #ECECEC; border-color: #1B1B1E #3A3A40 #3A3A40 #1B1B1E; box-shadow: none; }
+html[data-theme="zune"] .cv-desk::-webkit-scrollbar-track, html[data-theme="zune"] .cv-desk::-webkit-scrollbar-corner { background: #1B1B1E; border-left-color: #2A2A2E; }
+html[data-theme="zune"] .cv-desk::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #55555C, #3A3A40 50%, #55555C); border-color: #1B1B1E; box-shadow: inset 0 0 0 1px #6A6A72; }

@@ -1,25 +1,113 @@
-/* ---------- Explorer layout (Projects) ---------- */
-.win-body.explorer {
-  padding: 0; overflow: hidden; display: grid; grid-template-columns: 180px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+/* ---------- Proyectos (and the ListView shared with Experiencia) ----------
+   Both are views of the Explorer window; its frame (task pane, status bar) is css/explorer-window.css. */
+
+/* ----- Details view (right): a Win32 ListView, shared with Experience ----- */
+.ex-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.ex-list { flex: none; border-bottom: 1px solid #ACA899; overflow-x: auto; }
+.ex-table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #000; font: inherit; }
+.ex-table th {
+  padding: 3px 6px; text-align: left; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(#FFFFFF, #EBEADB 85%, #D6D2C2); border-right: 1px solid #ACA899; border-bottom: 1px solid #ACA899;
 }
-.ex-tree {
-  overflow: auto; padding: 12px 10px; background: linear-gradient(#7BA2E7, #6375D6);
+.ex-view .ex-table th:nth-child(1) { width: 32%; }
+.ex-view .ex-table th:nth-child(2) { width: 24%; }
+.ex-view .ex-table th:nth-child(3) { width: 12%; }
+/* XP column header hover: lighter face with the orange bar along the bottom */
+.ex-table th:hover { background: linear-gradient(#FFFFFF, #F6F4EA 85%, #E3E0D2); box-shadow: inset 0 -3px 0 #F9B119; }
+.ex-table td { height: 20px; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-table tbody tr { cursor: var(--hand); }
+.ex-table tbody tr:hover td { background: #F1F1F1; }
+.ex-table tbody tr.selected td, .ex-table tbody tr.selected:hover td { background: #316AC5; color: #fff; }
+.ex-table tbody tr:focus { outline: 1px dotted #fff; outline-offset: -2px; }               /* the focus rectangle of the active row */
+.ex-table tbody tr:not(.selected):focus { outline-color: #000; }
+.ex-name { display: flex; align-items: center; gap: 4px; }
+.ex-name img { width: 16px; height: 16px; flex: none; }
+.ex-name span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* The sheet of the selected project */
+.ex-detail { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 14px 16px; }
+.ex-detail::-webkit-scrollbar { width: 17px; }
+.ex-detail::-webkit-scrollbar-track { background: #F4F3EE; border-left: 1px solid #E6E3D5; }
+.ex-detail::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #A9C3F5, #7FA3EC 50%, #A9C3F5); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #6A8CDC; }
+.ex-folder-hint { margin-bottom: 10px; color: #444; }
+.ex-folder-hint[hidden] { display: none; }
+.ex-detail .proj-card { font-size: 11px; }
+.ex-detail .proj-card[hidden] { display: none; }
+.ex-detail .proj-name { font-size: 13px; }
+.proj-links a { color: #0B4FD6; text-decoration: underline; white-space: nowrap; }
+.ex-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin-bottom: 10px; }
+.ex-facts dt { color: #555; }
+.ex-facts dd { margin: 0; }
+.ex-sub { margin: 0 0 5px; color: #0046D5; font: 700 11px/1.3 Tahoma, "Segoe UI", sans-serif; }
+
+/* ----- Status bar ----- */
+.ex-status {
+  grid-column: 1 / -1; display: flex; gap: 2px; padding: 2px 3px 3px; background: var(--beige); border-top: 1px solid #ACA899; color: #000; min-width: 0;
 }
-.ex-tree h3 {
-  background: linear-gradient(90deg, #fff, #C6D3F7); color: var(--link); font: 700 12px/1.2 var(--ui);
-  padding: 6px 10px; border-radius: 5px 5px 0 0;
+.ex-status span { padding: 1px 6px; border: 1px solid; border-color: #808080 #fff #fff #808080; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-status span:first-child { flex: none; min-width: 150px; }
+.ex-status span:last-child { flex: 1; min-width: 0; }
+
+@media (max-width: 560px) {
+  .ex-table th:nth-child(4), .ex-table td:nth-child(4) { display: none; }
+  .ex-view .ex-table th:nth-child(1) { width: 46%; }
+  .ex-status span:first-child { min-width: 0; }
 }
-.ex-tree > ul { background: #D6DFF7; padding: 6px 4px 8px; list-style: none; }
-.ex-tree ul ul { list-style: none; margin-left: 14px; padding-left: 6px; border-left: 1px dotted #6C7FB8; }
-.ex-node {
-  width: 100%; display: flex; align-items: center; gap: 6px; padding: 3px 6px; text-align: left;
-  background: none; border: 0; color: var(--link); font: 12.5px/1.3 var(--ui);
+
+/* the star that marks the featured project (Pijama Party) */
+.ex-name .ex-star { width: 14px; height: 14px; margin-left: 2px; }
+
+/* ----- Sheet layout (ui/projectMedia.js): two columns under the title band ----- */
+/* Left: description, facts, decisions and stack as one continuous column, so the picture's height
+   never leaves a gap above "Decisiones técnicas clave". Right: the screenshot and the link buttons.
+   Capped and left-aligned, so a maximized window doesn't stretch lines across the whole screen. */
+.ex-detail { container: exd / inline-size; }
+.ex-detail .proj-desc { max-width: none; }
+.proj-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 22px; align-items: start; max-width: 1050px; }
+.proj-main > :last-child { margin-bottom: 0; }
+/* a narrow panel stacks them: the picture first, at a comfortable size */
+.proj-aside { order: -1; max-width: 420px; }
+@container exd (min-width: 700px) {
+  .proj-body.has-aside { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
+  .proj-aside { order: 0; max-width: none; }
 }
-.ex-node svg, .ex-node img { width: 18px; height: 18px; flex: none; }
-.ex-node:hover { text-decoration: underline; }
-.ex-node.active { background: var(--select); color: #fff; }
-.ex-node:focus-visible { outline: 1px dotted #000; outline-offset: -2px; }
-.ex-main { overflow: auto; padding: 16px 20px 20px; background: #fff; min-width: 0; }
-.ex-main::-webkit-scrollbar { width: 17px; }
-.ex-main::-webkit-scrollbar-track { background: #F4F3EE; border-left: 1px solid #E6E3D5; }
-.ex-main::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #A9C3F5, #7FA3EC 50%, #A9C3F5); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #6A8CDC; }
+.proj-shot { margin: 0; }
+/* Ver demo / Ver repositorio: Experiencia's Win32 buttons (.btn-xp.xp-action) */
+.proj-actions { padding-top: 8px; }
+.proj-main .proj-actions { padding-top: 12px; }
+.proj-btn svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+/* a thin raised Win32 frame around a sunken picture */
+.proj-shot-btn {
+  display: block; width: 100%; padding: 3px; background: var(--beige); cursor: zoom-in;
+  border: 1px solid; border-color: #fff #808080 #808080 #fff; box-shadow: 1px 1px 0 #404040;
+}
+.proj-shot-btn img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid; border-color: #808080 #fff #fff #808080; background: #fff; }
+.proj-shot-btn:hover { border-color: #fff #404040 #404040 #fff; }
+.proj-shot-btn:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+.proj-shot figcaption { margin-top: 3px; color: #6D6D6D; text-align: center; }
+/* a phone capture: whole and phone-sized, centred in its column */
+.proj-shot.portrait .proj-shot-btn { width: auto; max-width: 210px; margin: 0 auto; }
+.proj-shot.portrait .proj-shot-btn img { aspect-ratio: auto; height: auto; }
+.proj-shot.portrait ~ .proj-actions { justify-content: center; }
+
+/* ----- Full-size viewer: a small XP window on a dimmed desktop ----- */
+.pm-viewer {
+  inset: 0; margin: auto;                                                   /* centered (the global reset zeroes the margin) */
+  max-width: min(1100px, 94vw); max-height: 92vh; padding: 0; display: none; flex-direction: column; overflow: hidden;
+  background: var(--beige); border: 3px solid #0054E3; border-top: 0; box-shadow: 2px 2px 8px rgba(0, 0, 0, .5);
+  font: 11px/1.4 Tahoma, "Segoe UI", sans-serif;
+}
+.pm-viewer[open] { display: flex; }
+.pm-viewer::backdrop { background: rgba(0, 0, 0, .45); }
+.pm-title {
+  flex: none; display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 3px 0 8px; color: #fff;
+  background: linear-gradient(#0A5FEA, #0054E3 40%, #0047C6); font: 700 12px/1 Tahoma, "Segoe UI", sans-serif; text-shadow: 1px 1px #0A1883;
+}
+.pm-caption { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-close {
+  width: 21px; height: 21px; padding: 0; display: grid; place-items: center; color: #fff; font: 700 15px/1 Tahoma, sans-serif; cursor: pointer;
+  background: linear-gradient(#E37A58, #D2441F); border: 1px solid #fff; border-radius: 3px;   /* the native XP close button is rounded */
+}
+.pm-close:hover { background: linear-gradient(#F09574, #E0582F); }
+.pm-frame { min-height: 0; overflow: auto; padding: 8px; }
+.pm-frame img { display: block; max-width: 100%; max-height: calc(92vh - 50px); margin: 0 auto; border: 1px solid; border-color: #808080 #fff #fff #808080; }

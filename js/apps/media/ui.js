@@ -58,7 +58,6 @@ const ICONS = {
   prev: svg('<path d="M6 5h2.5v14H6zM20 5v14L9 12z"/>'),
   next: svg('<path d="M15.5 5H18v14h-2.5zM4 5l11 7-11 7z"/>'),
   speaker: svg('<path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
-  vis: svg('<path d="M4 20V10h3v10zM10.5 20V4h3v16zM17 20v-7h3v7z"/>', 18),
   shuffle: svg('<path d="M3 7h3c5 0 6 10 11 10h3M3 17h3c1.5 0 2.600-.7 3.500-1.800M13.500 8.800C14.400 7.700 15.500 7 17 7h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', 18),
   repeat: svg('<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', 18),
   fx: svg('<path d="M5 3v18M12 3v18M19 3v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="2.5" y="13" width="5" height="3.4" rx="1"/><rect x="9.5" y="6" width="5" height="3.4" rx="1"/><rect x="16.5" y="10" width="5" height="3.4" rx="1"/>', 18),
@@ -114,7 +113,6 @@ export function mount() {
       <nav class="mp-side" data-i18n-label="mp-nav">
         ${TABS.map((tab) => `<button type="button" class="mp-tab${tab.open || tab.action ? '' : ' active'}" ${tab.open ? `data-open="${tab.open}"` : tab.action ? `data-action="${tab.action}"` : 'aria-current="page"'} data-i18n="${tab.key}"></button>`).join('')}
         <div class="mp-side-tools">
-          <button type="button" class="mp-mini" data-act="vis" data-i18n-label="mp-vis">${ICONS.vis}</button>
           <button type="button" class="mp-mini" data-act="skin" data-i18n-label="mp-skin">${ICONS.skin}</button>
           <button type="button" class="mp-mini" data-act="fx" aria-pressed="false" data-i18n-label="mp-fx">${ICONS.fx}</button>
           <button type="button" class="mp-mini" data-act="kaoss" aria-pressed="${kaoss}" data-i18n-label="mp-kaoss">${ICONS.kaoss}</button>
@@ -127,6 +125,11 @@ export function mount() {
         <div class="mp-screen">
           <canvas class="mp-canvas" aria-hidden="true"></canvas>
           <span class="mp-badge" id="mp-badge" aria-hidden="true"></span>
+        </div>
+        <div class="mp-visbar" role="group" data-i18n-label="mp-vis">
+          <button type="button" class="mp-arrow" data-act="vis-prev" data-i18n-label="mp-vis-prev">&#9664;</button>
+          <span class="mp-vis-name" id="mp-vis-name" aria-live="polite"></span>
+          <button type="button" class="mp-arrow" data-act="vis" data-i18n-label="mp-vis-next">&#9654;</button>
         </div>
         <div class="mp-info" role="status">
           <div>
@@ -194,10 +197,10 @@ export function mount() {
           </div>
         </div>
         <div class="mp-deck">
-          <div class="mp-seek" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-label="mp-progress"><i></i></div>
+          <div class="mp-seek" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-label="mp-progress"><i></i><b></b></div>
           <div class="mp-ctrls">
             <button type="button" class="mp-toggle" data-act="shuffle" aria-pressed="${shuffle}" data-i18n-label="mp-shuffle">${ICONS.shuffle}</button>
-            <button type="button" class="mp-round" data-act="stop"data-i18n-label="mp-stop">${ICONS.stop}</button>
+            <button type="button" class="mp-round" data-act="stop" data-i18n-label="mp-stop">${ICONS.stop}</button>
             <button type="button" class="mp-round" data-act="prev" data-i18n-label="mp-prev">${ICONS.prev}</button>
             <button type="button" class="mp-play" data-act="toggle" data-i18n-label="mp-play">${ICONS.play}</button>
             <button type="button" class="mp-round" data-act="next" data-i18n-label="mp-next">${ICONS.next}</button>
@@ -373,14 +376,19 @@ export function mount() {
 
   // ---------- Readouts ----------
 
+  let seekHint = '';
   function updateReadouts() {
     $('#mp-time', root).textContent = formatTime(player.elapsed);
-    const pct = Math.round(player.progress * 100);
+    const progress = player.track ? player.progress : 0;
     const seek = $('.mp-seek', root);
-    $('i', seek).style.width = pct + '%';
-    seek.setAttribute('aria-valuenow', String(pct));
+    seek.style.setProperty('--p', (progress * 100).toFixed(2) + '%');
+    seek.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
     seek.classList.toggle('seekable', player.seekable);
+    const hint = t(!player.track ? 'mp-progress' : player.seekable ? 'mp-seek-file' : 'mp-seek-loop');
+    if (hint !== seekHint) { seekHint = hint; seek.title = hint; seek.setAttribute('aria-label', hint); }
   }
+
+  function paintVis() { $('#mp-vis-name', root).textContent = t(VISUALIZERS[visIndex].labelKey); }
 
   // Media Session: the OS media widget and the keyboard's media keys (play/pause, next, previous, stop) drive this player.
   const session = 'mediaSession' in navigator ? navigator.mediaSession : null;
@@ -399,7 +407,12 @@ export function mount() {
   function sync() {
     $('#mp-title', root).textContent = player.track ? `${String(index + 1).padStart(2, '0')}. ${trackLabel(tracks[index])}` : t('mp-stopped');
     $('#mp-sub', root).textContent = player.track && player.track.src ? t('mp-sub-file') : t('mp-sub');
-    $$('.mp-list li', root).forEach((li, i) => li.classList.toggle('current', player.track !== null && i === index));
+    $$('.mp-list li', root).forEach((li, i) => {
+      li.classList.toggle('current', player.track !== null && i === index);
+      li.classList.toggle('cued', player.track === null && i === index);
+      li.firstElementChild?.setAttribute('aria-current', String(i === index));
+    });
+    paintVis();
     toggleBtn.innerHTML = player.playing ? ICONS.pause : ICONS.play;
     toggleBtn.classList.toggle('playing', player.playing);
     toggleBtn.setAttribute('data-i18n-label', player.playing ? 'mp-pause' : 'mp-play');
@@ -462,6 +475,7 @@ export function mount() {
     visIndex = (visIndex + step + VISUALIZERS.length) % VISUALIZERS.length;
     renderer = VISUALIZERS[visIndex].create();
     storage.set(VIS_KEY, VISUALIZERS[visIndex].id);
+    paintVis();
     flashBadge();
   }
 

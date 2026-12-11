@@ -1,6 +1,5 @@
 /* ---------- Stack ---------- */
 /* Device Manager look: a tree with +/- boxes, one branch per category */
-.dm-bar { display: flex; gap: 6px; margin-bottom: 8px; }
 .dm { border: 1px solid #7F9DB9; background: #fff; padding: 6px 4px 8px; }
 .dm-root { font-weight: 700; padding: 2px 6px 4px; }
 .dm-cat { padding-left: 14px; }
@@ -23,3 +22,68 @@
 .dm-cat li b { font-weight: 700; }
 .dm-ico { width: 16px; height: 16px; flex: none; margin-right: 4px; vertical-align: -3px; }
 .dm-root { display: flex; align-items: center; }
+
+/* ---------- Layout: MMC split (tree | 3D splitter | Properties), status bar below ----------
+   Both panes take the full height; each scrolls on its own. A narrow window (< 560px) stacks them.
+   Tahoma 11px, Win32 3D borders, no border-radius. */
+.xv.dm-body {
+  display: flex; flex-direction: column; overflow: hidden; padding: 0; background: var(--beige); border-top: 0;
+  font: 11px/1.4 Tahoma, "Segoe UI", sans-serif; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
+  container: dm / inline-size;
+}
+.dm-body .btn-xp { font: 11px/1.4 Tahoma, "Segoe UI", sans-serif; }
+.dm-split { flex: 1 1 auto; min-height: 0; display: flex; padding: 8px 8px 6px; }
+
+/* left: buttons + tree */
+.dm-left { flex: 0 0 35%; min-width: 220px; max-width: 340px; min-height: 0; display: flex; flex-direction: column; }
+.dm-bar { flex: none; display: flex; gap: 6px; margin-bottom: 6px; }
+.dm-bar .btn-xp { min-width: 0; padding: 2px 10px; }
+.dm-body .dm {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 4px 10px;
+  border: 2px inset #D4D0C8; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #D4D0C8;
+}
+.dm::-webkit-scrollbar { width: 17px; }
+.dm::-webkit-scrollbar-track { background: #F4F3EE; border-left: 1px solid #E6E3D5; }
+.dm::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #A9C3F5, #7FA3EC 50%, #A9C3F5); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #6A8CDC; }
+
+/* the vertical splitter: a beige bar with a raised edge */
+.dm-divider { flex: none; width: 5px; margin: 0 4px; background: var(--beige); border-left: 1px solid #fff; border-right: 1px solid #ACA899; box-shadow: inset -1px 0 0 #fff; }
+
+/* right: the Properties groupbox, full height */
+.dm-right { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.dm-props { flex: 1 1 auto; min-height: 0; margin: 0; padding: 6px 10px 10px; display: flex; flex-direction: column; }
+.dm-props legend { color: #0046D5; font: 11px/1.3 Tahoma, "Segoe UI", sans-serif; }
+.dm-props-head { flex: none; display: flex; align-items: center; gap: 4px; margin-bottom: 6px; min-width: 0; }
+.dm-props-head b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-props-type { flex: none; margin-left: auto; padding-left: 10px; color: #555; white-space: nowrap; }
+.dm-props-box {
+  flex: 1 1 auto; min-height: 90px; overflow-y: auto; padding: 5px 7px; background: #fff; color: #000;
+  border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #D4D0C8;
+}
+.dm-props-ok { display: flex; align-items: center; gap: 2px; margin-bottom: 4px; }
+.dm-props-hint { color: #444; }
+.dm-uses { margin: 0; padding-left: 14px; }
+.dm-uses li { margin-bottom: 3px; }
+/* project names that open their sheet: classic XP links */
+.dm-proj { padding: 0; color: #0046D5; font: 700 11px/1.4 Tahoma, "Segoe UI", sans-serif; background: none; border: 0; cursor: pointer; text-decoration: none; }
+.dm-proj:hover { text-decoration: underline; }
+.dm-proj:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+
+/* Selectable technologies */
+.dm-cat li[role="option"] { width: fit-content; cursor: var(--hand); }
+.dm-cat li[role="option"]:hover { text-decoration: underline; }
+.dm-cat li.sel { background: #316AC5; color: #fff; text-decoration: none; }
+.dm-cat li:focus-visible { outline: 1px dotted #000; outline-offset: -1px; }
+
+/* Browsers without ::-webkit-scrollbar (Firefox): XP-ish colors on the bars */
+@supports not selector(::-webkit-scrollbar) {
+  .dm-body .dm, .dm-props-box { scrollbar-color: #7FA3EC #F4F3EE; }
+}
+
+/* narrow window or phone: tree above, properties below */
+@container dm (max-width: 560px) {
+  .dm-split { flex-direction: column; }
+  .dm-left { flex: 1 1 55%; min-width: 0; max-width: none; }
+  .dm-divider { width: auto; height: 5px; margin: 4px 0; border: 0; border-top: 1px solid #fff; border-bottom: 1px solid #ACA899; box-shadow: none; }
+  .dm-right { flex: 1 1 45%; }
+}

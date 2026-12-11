@@ -6,9 +6,12 @@
  *   base.css        tokens, reset, a11y utilities
  *   desktop.css     wallpaper + desktop icons
  *   window.css      window chrome, resize handles, XP buttons
+ *   explorer-chrome.css  the Explorer header (js/shell/explorerChrome.js)
  *   taskbar.css     taskbar, tray, Start menu, tray balloon
  *   mascot.css      Patito (rubber duck) and its speech bubble
- *   content.css     hero, experience, projects, education, contact
+ *   content.css     projects, education, contact
+ *   taskpane.css    the blue task pane of the Explorer window (js/ui/taskPane.js)
+ *   explorer-window.css  the Explorer window: task pane | section on view, status bar (js/shell/explorerWindow.js)
  *   apps/*.css      one file per app window (Device Manager, Explorer,
  *                   System Properties, terminal, Bug Sweeper, Media Player, bin)
  *   responsive.css  phone layout overrides (loaded last)
@@ -43,7 +46,9 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body { height: 100%; }
+/* The visible screen, not the one behind a phone's address bar (100dvh), so the taskbar is never cut;
+   100vh where dvh isn't known. Nothing scrolls at page level: windows scroll inside. */
+html, body { height: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
 body {
   font-family: var(--ui);
   font-size: 13px;

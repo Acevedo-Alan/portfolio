@@ -12,7 +12,6 @@
 
 import { $, $$, icon, escapeHTML } from '../core/dom.js';
 import * as windows from './windowManager.js';
-import { findApp } from '../apps/registry.js';
 import { t } from '../i18n/i18n.js';
 import { play } from '../audio/sounds.js';
 
@@ -26,9 +25,8 @@ const openWindowIds = () => [...document.querySelectorAll('.task')].map((btn) =>
 
 function paint() {
   panel.innerHTML = `<ul role="listbox" aria-label="${escapeHTML(t('switch-label'))}">${order.map((id, i) => {
-    const app = findApp(id);
-    return `<li role="option" aria-selected="${i === at}" class="${i === at ? 'on' : ''}">${icon(app.icon)}</li>`;
-  }).join('')}</ul><p class="sw-title">${escapeHTML(t(findApp(order[at]).title))}</p>`;
+    return `<li role="option" aria-selected="${i === at}" class="${i === at ? 'on' : ''}">${icon(windows.getTitle(id).icon)}</li>`;
+  }).join('')}</ul><p class="sw-title">${escapeHTML(t(windows.getTitle(order[at]).title))}</p>`;
 }
 
 function startSwitcher(step) {
@@ -61,7 +59,7 @@ function endSwitcher(commit) {
 
 /** True when something that should take Escape first is showing. */
 function escapeBelongsElsewhere() {
-  return !!(document.querySelector('.ctx-menu, .xp-backdrop, .power-backdrop, .power-screen, .bsod, .welcome, .sol-dd:not([hidden]), .sol-dialog, .chess-promo:not([hidden]), .chess-over:not([hidden]), .xtb-menu:not([hidden]), #start-menu:not([hidden]), #vol-pop:not([hidden]), #mascot-bubble:not([hidden])'));
+  return !!(document.querySelector('.ctx-menu, .xp-backdrop, .power-backdrop, .power-screen, .bsod, .welcome, .sol-dd:not([hidden]), .sol-dialog, .chess-promo:not([hidden]), .chess-over:not([hidden]), .ct-dlg:not([hidden]), .xc-menu:not([hidden]), #start-menu:not([hidden]), #vol-pop:not([hidden]), #mascot-bubble:not([hidden])'));
 }
 
 // ---------- Desktop icon navigation ----------

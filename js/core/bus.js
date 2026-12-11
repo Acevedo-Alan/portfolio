@@ -5,8 +5,9 @@
  * manager announces "window:opened"; the taskbar, mascot and balloon each
  * listen). Events used in this app:
  *
- *   window:opened     { id, quiet, restored }
- *   window:focused    { id | null }
+ *   window:opened     { id, subject, quiet, restored }   (subject: the Explorer section on view, else id)
+ *   window:focused    { id | null, subject }
+ *   window:retitled   { id, icon, title, subject }       (the Explorer changed section)
  *   window:minimized  { id }
  *   window:closed     { id }
  *   icon:hover        { id }
