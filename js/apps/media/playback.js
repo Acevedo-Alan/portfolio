@@ -32,6 +32,12 @@ export class Playback {
   /** Jumps to `fraction` (0..1) of the current file track; ignored for synth tracks. */
   seek(fraction) { if (this.seekable) this.#files.seek(fraction); }
 
+  /** Length of the current file track in seconds; 0 for the synth (it loops). */
+  get duration() { return this.seekable ? this.#files.duration : 0; }
+
+  /** Jumps to `seconds` into the current file track. */
+  seekTime(seconds) { if (this.seekable) this.#files.seekTime(seconds); }
+
   setVolume(volume) { this.#out.setVolume(volume); }
 
   /** The signal chain (EQ, filter, reverb, echo): see output.js. */

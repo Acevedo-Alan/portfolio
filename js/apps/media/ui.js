@@ -23,6 +23,7 @@ import { createBeatDetector } from './beat.js';
 import { Scratch } from './scratch.js';
 import { createPlatter } from './platter.js';
 import { EQ_FREQS, EQ_PRESETS } from './output.js';
+import { readTags } from './tags.js';
 import { TASKBAR_H } from '../../core/viewport.js';
 
 const SKINS = ['blue', 'silver', 'green'];
@@ -99,7 +100,21 @@ export function mount() {
     rate: Number(savedFx.rate) || 100,               // percent
     keep: !!savedFx.keep,
     cutoff: Number.isFinite(Number(savedFx.cutoff)) && savedFx.cutoff !== undefined ? Number(savedFx.cutoff) : 100,
+    chorus: Number(savedFx.chorus) || 0,             // 0..100
+    flanger: Number(savedFx.flanger) || 0,
+    crush: Number(savedFx.crush) || 0,
+    balance: Number(savedFx.balance) || 0,           // -100 (left) .. 100 (right)
+    autopan: !!savedFx.autopan,
+    normalize: savedFx.normalize !== false,          // on unless turned off
+    fade: Math.min(8, Number(savedFx.fade) || 0),    // seconds of fade between tracks
   };
+  const FX_DEFAULTS = { eq: EQ_PRESETS.flat.slice(), preset: 'flat', reverb: 0, echo: 0, rate: 100, keep: false, cutoff: 100,
+    chorus: 0, flanger: 0, crush: 0, balance: 0, autopan: false, normalize: true, fade: 0 };
+  const ab = { a: null, b: null };                     // A-B repeat points, in seconds (file tracks only)
+  let endFading = false;                               // the fade-out before a file's end has started
+  let fadeTicket = 0;                                  // a newer track change cancels a fade in progress
+  let sleepMin = 0, sleepEnd = 0, sleepTimer = 0, sleepTick = 0;
+  let tapeStopping = false;
   let kaoss = storage.get(KAOSS_KEY) === '1';
   let fxOpen = false;
   let djOpen = false;
@@ -132,7 +147,8 @@ export function mount() {
           <button type="button" class="mp-arrow" data-act="vis" data-i18n-label="mp-vis-next">&#9654;</button>
         </div>
         <div class="mp-info" role="status">
-          <div>
+          <img class="mp-cover" id="mp-cover" alt="" draggable="false" hidden>
+          <div class="mp-info-text">
             <h3 class="mp-title" id="mp-title"></h3>
             <p class="mp-sub" id="mp-sub"></p>
           </div>
@@ -177,6 +193,29 @@ export function mount() {
             <label class="mp-row"><span data-i18n="mp-cutoff"></span><input type="range" id="mp-cutoff" min="0" max="100"></label>
             <button type="button" class="mp-open mp-reset" data-act="fx-reset" data-i18n="mp-reset"></button>
           </fieldset>
+          <fieldset class="mp-fs" data-page="mp-mod-title" hidden>
+            <legend data-i18n="mp-mod-title"></legend>
+            <label class="mp-row"><span data-i18n="mp-chorus"></span><input type="range" id="mp-chorus" min="0" max="100"></label>
+            <label class="mp-row"><span data-i18n="mp-flanger"></span><input type="range" id="mp-flanger" min="0" max="100"></label>
+            <label class="mp-row"><span data-i18n="mp-crush"></span><input type="range" id="mp-crush" min="0" max="100"></label>
+          </fieldset>
+          <fieldset class="mp-fs" data-page="mp-stereo-title" hidden>
+            <legend data-i18n="mp-stereo-title"></legend>
+            <label class="mp-row"><span data-i18n="mp-balance"></span><input type="range" id="mp-balance" min="-100" max="100" step="5"><output id="mp-balance-out"></output></label>
+            <label class="mp-check"><input type="checkbox" id="mp-8d"><span data-i18n="mp-8d"></span></label>
+            <label class="mp-check"><input type="checkbox" id="mp-normalize"><span data-i18n="mp-normalize"></span></label>
+          </fieldset>
+          <fieldset class="mp-fs" data-page="mp-play-title" hidden>
+            <legend data-i18n="mp-play-title"></legend>
+            <div class="mp-row"><span data-i18n="mp-ab"></span>
+              <span class="mp-btns"><button type="button" class="mp-open mp-small" data-act="ab-a" data-i18n-label="mp-ab-a">A</button><button type="button" class="mp-open mp-small" data-act="ab-b" data-i18n-label="mp-ab-b">B</button><button type="button" class="mp-open mp-small" data-act="ab-clear" data-i18n="mp-ab-clear"></button></span>
+              <output id="mp-ab-out"></output></div>
+            <label class="mp-row"><span data-i18n="mp-fade"></span><input type="range" id="mp-fade" min="0" max="8" step="1"><output id="mp-fade-out"></output></label>
+            <div class="mp-row"><span data-i18n="mp-sleep"></span>
+              <span class="mp-btns" role="group" data-i18n-label="mp-sleep"><button type="button" class="mp-open mp-small" data-sleep="0" aria-pressed="false" data-i18n="mp-sleep-off"></button><button type="button" class="mp-open mp-small" data-sleep="15" aria-pressed="false">15'</button><button type="button" class="mp-open mp-small" data-sleep="30" aria-pressed="false">30'</button><button type="button" class="mp-open mp-small" data-sleep="60" aria-pressed="false">60'</button></span>
+              <output id="mp-sleep-out"></output></div>
+            <button type="button" class="mp-open mp-reset" data-act="tape-stop" data-i18n="mp-tape"></button>
+          </fieldset>
         </div>
         <div class="mp-dj" hidden>
           <div class="mp-platter" role="slider" tabindex="0" data-i18n-label="mp-platter" aria-valuemin="-8" aria-valuemax="8" aria-valuenow="0" aria-valuetext="">
@@ -197,7 +236,7 @@ export function mount() {
           </div>
         </div>
         <div class="mp-deck">
-          <div class="mp-seek" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-label="mp-progress"><i></i><b></b></div>
+          <div class="mp-seek" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-label="mp-progress"><span class="mp-ab-band" aria-hidden="true"></span><i></i><b></b></div>
           <div class="mp-ctrls">
             <button type="button" class="mp-toggle" data-act="shuffle" aria-pressed="${shuffle}" data-i18n-label="mp-shuffle">${ICONS.shuffle}</button>
             <button type="button" class="mp-round" data-act="stop" data-i18n-label="mp-stop">${ICONS.stop}</button>
@@ -307,6 +346,13 @@ export function mount() {
     }
     pointer.vx *= 0.8;
     pointer.vy *= 0.8;
+    if (player.seekable) {
+      if (ab.a !== null && ab.b !== null && player.elapsed >= ab.b) player.seekTime(ab.a);       // A-B repeat
+      else if (fx.fade > 0 && !endFading && ab.b === null && player.duration - player.elapsed <= fx.fade / 2) {
+        endFading = true;                                                // fade out into the next track
+        player.fx.fadeTo(0, Math.max(0.05, (player.duration - player.elapsed) / (fx.rate / 100)));
+      }
+    }
     updateReadouts();
     frameId = player.playing ? requestAnimationFrame(frame) : null;
   }
@@ -386,6 +432,20 @@ export function mount() {
     seek.classList.toggle('seekable', player.seekable);
     const hint = t(!player.track ? 'mp-progress' : player.seekable ? 'mp-seek-file' : 'mp-seek-loop');
     if (hint !== seekHint) { seekHint = hint; seek.title = hint; seek.setAttribute('aria-label', hint); }
+    syncPosition();
+  }
+
+  /** The A-B band on the progress bar and its readout on the Reproducción page. */
+  function paintAB() {
+    const seek = $('.mp-seek', root);
+    const d = player.duration;
+    const on = ab.a !== null && d > 0;
+    seek.classList.toggle('has-ab', on);
+    if (on) {
+      seek.style.setProperty('--ab-a', (ab.a / d * 100).toFixed(2) + '%');
+      seek.style.setProperty('--ab-b', ((ab.b ?? ab.a) / d * 100).toFixed(2) + '%');
+    }
+    $('#mp-ab-out', root).textContent = ab.a === null ? '' : `${formatTime(ab.a)} → ${ab.b === null ? '…' : formatTime(ab.b)}`;
   }
 
   function paintVis() { $('#mp-vis-name', root).textContent = t(VISUALIZERS[visIndex].labelKey); }
@@ -399,14 +459,41 @@ export function mount() {
     const label = item ? trackLabel(item) : null;
     if (label !== sessionLabel) {
       sessionLabel = label;
-      session.metadata = item && window.MediaMetadata ? new MediaMetadata({ title: item.name, artist: item.artist || 'Media Player', album: 'Portfolio' }) : null;
+      const artwork = item && item.cover
+        ? [{ src: item.cover, sizes: '512x512' }]
+        : [{ src: 'imgs/xp-icons/audio-cd.png', sizes: '192x192', type: 'image/png' }];
+      session.metadata = item && window.MediaMetadata ? new MediaMetadata({ title: item.name, artist: item.artist || 'Media Player', album: item.album || 'Portfolio', artwork }) : null;
     }
     session.playbackState = !item ? 'none' : player.playing ? 'playing' : 'paused';
+    syncPosition(true);
+  }
+
+  // The lock screen / OS widget shows a position bar for file tracks (the synth loops: no bar)
+  let positionAt = 0, hadPosition = false;
+  function syncPosition(now = false) {
+    if (!session || !session.setPositionState) return;
+    const stamp = performance.now();
+    if (!now && stamp - positionAt < 1000) return;
+    positionAt = stamp;
+    try {
+      if (player.seekable && player.duration) {
+        session.setPositionState({ duration: player.duration, playbackRate: Math.max(0.0625, fx.rate / 100), position: Math.min(player.elapsed, player.duration) });
+        hadPosition = true;
+      } else if (hadPosition) {
+        session.setPositionState();
+        hadPosition = false;
+      }
+    } catch (e) { /* a state the browser rejects (e.g. mid-load): try again next second */ }
   }
 
   function sync() {
     $('#mp-title', root).textContent = player.track ? `${String(index + 1).padStart(2, '0')}. ${trackLabel(tracks[index])}` : t('mp-stopped');
-    $('#mp-sub', root).textContent = player.track && player.track.src ? t('mp-sub-file') : t('mp-sub');
+    const item = player.track ? tracks[index] : null;
+    $('#mp-sub', root).textContent = item && item.album ? item.album : player.track && player.track.src ? t('mp-sub-file') : t('mp-sub');
+    const cover = $('#mp-cover', root);
+    if (item && item.cover) { if (cover.getAttribute('src') !== item.cover) cover.src = item.cover; cover.hidden = false; }
+    else cover.hidden = true;
+    paintAB();
     $$('.mp-list li', root).forEach((li, i) => {
       li.classList.toggle('current', player.track !== null && i === index);
       li.classList.toggle('cued', player.track === null && i === index);
@@ -446,7 +533,13 @@ export function mount() {
   async function playIndex(i) {
     index = (i + tracks.length) % tracks.length;
     const ticket = ++playTicket;
-    if (player.track !== tracks[index]) scratch.clear();      // the recording belongs to the previous track
+    if (player.track !== tracks[index]) {
+      scratch.clear();                                         // the recording belongs to the previous track
+      ab.a = ab.b = null;                                      // so do the A-B points
+    }
+    endFading = false;
+    fadeTicket++;
+    player.fx.fadeTo(fx.fade > 0 ? 0 : 1, 0);                  // with a fade set, each track comes in from silence
     try {
       await player.play(tracks[index]);
     } catch (e) {
@@ -455,9 +548,21 @@ export function mount() {
       return;
     }
     if (ticket !== playTicket) return;
+    if (fx.fade > 0) player.fx.fadeTo(1, fx.fade / 2);
     renderer.reset();
     sync();
     startLoop();
+  }
+
+  /** Moves to another track; with a fade set and music playing, the current one fades out first. */
+  async function changeTrack(i) {
+    if (fx.fade > 0 && player.playing) {
+      const ticket = ++fadeTicket;
+      player.fx.fadeTo(0, fx.fade / 2);
+      await new Promise((r) => setTimeout(r, fx.fade / 2 * 1000));
+      if (ticket !== fadeTicket) return;                       // stopped, paused or another track was picked meanwhile
+    }
+    playIndex(i);
   }
 
   /** The track after the current one: a random other track when shuffling. */
@@ -481,12 +586,12 @@ export function mount() {
 
   const actions = {
     toggle: () => (player.playing ? actions.pause() : playIndex(index)),
-    pause: async () => { await player.pause(); stopLoop(); sync(); },
+    pause: async () => { fadeTicket++; await player.pause(); player.fx.fadeTo(1, 0); stopLoop(); sync(); },
     shuffle: () => { shuffle = !shuffle; setToggle('shuffle', shuffle, SHUFFLE_KEY); },
     repeat: () => { repeat = !repeat; setToggle('repeat', repeat, REPEAT_KEY); },
-    stop: () => { playTicket++; player.stop(); stopLoop(); renderer.reset(); paintIdle(); sync(); },
-    prev: () => playIndex(index - 1),
-    next: () => playIndex(nextIndex()),
+    stop: () => { playTicket++; fadeTicket++; player.stop(); player.fx.fadeTo(1, 0); ab.a = ab.b = null; stopLoop(); renderer.reset(); paintIdle(); sync(); },
+    prev: () => changeTrack(index - 1),
+    next: () => changeTrack(nextIndex()),
     'open-file': () => $('#mp-file', root).click(),
     skin: () => {
       skin = cycle(SKINS, skin);
@@ -515,8 +620,41 @@ export function mount() {
     },
     'fx-prev': () => showFxPage(fxPage - 1),
     'fx-next': () => showFxPage(fxPage + 1),
+    'ab-a': () => {
+      if (!player.seekable) { showBadge(t('mp-ab-file'), 2800); return; }
+      ab.a = player.elapsed;
+      if (ab.b !== null && ab.b <= ab.a + 0.2) ab.b = null;
+      paintAB();
+    },
+    'ab-b': () => {
+      if (!player.seekable) { showBadge(t('mp-ab-file'), 2800); return; }
+      if (ab.a === null) ab.a = 0;
+      if (player.elapsed <= ab.a + 0.2) return;                // B must come after A
+      ab.b = player.elapsed;
+      endFading = false;
+      player.fx.fadeTo(1, 0.05);
+      paintAB();
+    },
+    'ab-clear': () => { ab.a = ab.b = null; paintAB(); },
+    'tape-stop': () => {
+      if (!player.playing) { showBadge(t('mp-tape-play'), 2600); return; }
+      if (tapeStopping) return;
+      tapeStopping = true;
+      const from = fx.rate / 100;
+      const t0 = performance.now();
+      const TAPE_MS = 1000;
+      const step = async (now) => {
+        const k = Math.min(1, (now - t0) / TAPE_MS);
+        player.setRate(Math.max(0.0625, from * (1 - k) ** 2), false);     // the motor winds down: speed and pitch fall together
+        if (k < 1 && player.playing) { requestAnimationFrame(step); return; }
+        if (player.playing) await actions.pause();
+        applyFx();                                                         // the panel's speed is back for the next play
+        tapeStopping = false;
+      };
+      requestAnimationFrame(step);
+    },
     'fx-reset': () => {
-      Object.assign(fx, { eq: EQ_PRESETS.flat.slice(), preset: 'flat', reverb: 0, echo: 0, rate: 100, keep: false, cutoff: 100 });
+      Object.assign(fx, { ...FX_DEFAULTS, eq: EQ_PRESETS.flat.slice() });
       applyFx();
       paintFx();
       saveFx();
@@ -534,6 +672,13 @@ export function mount() {
   const reverb = $('#mp-reverb', root);
   const echo = $('#mp-echo', root);
   const cutoff = $('#mp-cutoff', root);
+  const chorus = $('#mp-chorus', root);
+  const flanger = $('#mp-flanger', root);
+  const crush = $('#mp-crush', root);
+  const balance = $('#mp-balance', root);
+  const autopan = $('#mp-8d', root);
+  const normalize = $('#mp-normalize', root);
+  const fade = $('#mp-fade', root);
 
   function applyFx() {
     player.fx.setBands(fx.eq);
@@ -541,6 +686,12 @@ export function mount() {
     player.fx.setEcho(fx.echo / 100 * 0.7);
     player.fx.setFilter(fx.cutoff >= 100 ? null : cutoffHz(fx.cutoff));
     player.setRate(fx.rate / 100, fx.keep);
+    player.fx.setChorus(fx.chorus / 100);
+    player.fx.setFlanger(fx.flanger / 100);
+    player.fx.setCrush(fx.crush / 100);
+    player.fx.setBalance(fx.balance / 100);
+    player.fx.setAutoPan(fx.autopan);
+    player.fx.setNormalize(fx.normalize);
   }
 
   // Preset dropdown: the browser's own <select> menu can't look like Windows, so this is a button + list; the hidden <select> holds the value.
@@ -594,6 +745,41 @@ export function mount() {
     reverb.value = String(fx.reverb);
     echo.value = String(fx.echo);
     cutoff.value = String(fx.cutoff);
+    chorus.value = String(fx.chorus);
+    flanger.value = String(fx.flanger);
+    crush.value = String(fx.crush);
+    balance.value = String(fx.balance);
+    $('#mp-balance-out', root).textContent = fx.balance === 0 ? t('mp-center') : `${fx.balance < 0 ? t('mp-left') : t('mp-right')} ${Math.abs(fx.balance)}`;
+    autopan.checked = fx.autopan;
+    normalize.checked = fx.normalize;
+    fade.value = String(fx.fade);
+    $('#mp-fade-out', root).textContent = fx.fade ? fx.fade + ' s' : t('mp-off');
+    paintSleep();
+  }
+
+  /** The sleep timer: which button is on, and how long is left. */
+  function paintSleep() {
+    $$('[data-sleep]', root).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.sleep) === sleepMin)));
+    $('#mp-sleep-out', root).textContent = sleepMin ? t('mp-sleep-left', { n: Math.max(1, Math.ceil((sleepEnd - Date.now()) / 60000)) }) : '';
+  }
+  function setSleep(minutes) {
+    clearTimeout(sleepTimer);
+    clearInterval(sleepTick);
+    sleepMin = minutes;
+    if (minutes) {
+      sleepEnd = Date.now() + minutes * 60000;
+      sleepTimer = setTimeout(() => {                    // fade out over a few seconds, then pause
+        player.fx.fadeTo(0, 4);
+        setTimeout(async () => {
+          if (player.playing) await actions.pause();
+          player.fx.fadeTo(1, 0);
+          setSleep(0);
+          showBadge(t('mp-sleep-done'), 4000);
+        }, 4000);
+      }, minutes * 60000);
+      sleepTick = setInterval(paintSleep, 20000);
+    }
+    paintSleep();
   }
 
   const saveFx = () => storage.setJSON(FX_KEY, fx);
@@ -658,6 +844,15 @@ export function mount() {
   reverb.addEventListener('input', () => { fx.reverb = Number(reverb.value); applyFx(); saveFx(); });
   echo.addEventListener('input', () => { fx.echo = Number(echo.value); applyFx(); saveFx(); });
   cutoff.addEventListener('input', () => { fx.cutoff = Number(cutoff.value); applyFx(); saveFx(); });
+  chorus.addEventListener('input', () => { fx.chorus = Number(chorus.value); applyFx(); saveFx(); });
+  flanger.addEventListener('input', () => { fx.flanger = Number(flanger.value); applyFx(); saveFx(); });
+  crush.addEventListener('input', () => { fx.crush = Number(crush.value); applyFx(); saveFx(); });
+  balance.addEventListener('input', () => { fx.balance = Number(balance.value); applyFx(); paintFx(); saveFx(); });
+  balance.addEventListener('dblclick', () => { fx.balance = 0; applyFx(); paintFx(); saveFx(); });     // double-click centres it
+  autopan.addEventListener('change', () => { fx.autopan = autopan.checked; applyFx(); saveFx(); });
+  normalize.addEventListener('change', () => { fx.normalize = normalize.checked; applyFx(); saveFx(); });
+  fade.addEventListener('input', () => { fx.fade = Number(fade.value); if (!fx.fade) player.fx.fadeTo(1, 0.05); paintFx(); saveFx(); });
+  $$('[data-sleep]', root).forEach((b) => b.addEventListener('click', () => setSleep(Number(b.dataset.sleep))));
   preset.addEventListener('change', () => {
     fx.preset = preset.value;
     if (EQ_PRESETS[fx.preset]) fx.eq = EQ_PRESETS[fx.preset].slice();
@@ -753,7 +948,7 @@ export function mount() {
     const control = e.target.closest('[data-act]');
     if (control) { actions[control.dataset.act](); return; }
     const track = e.target.closest('[data-track]');
-    if (track) { playIndex(Number(track.dataset.track)); return; }
+    if (track) { changeTrack(Number(track.dataset.track)); return; }
     const tab = e.target.closest('[data-open]');
     if (tab) { windows.open(tab.dataset.open); return; }
     if (e.target.closest('[data-action="burn"]')) openBurnWizard();
@@ -814,7 +1009,19 @@ export function mount() {
     const audio = [...files].filter(isAudio);
     if (!audio.length) { if (files.length) showBadge(t('mp-err-file'), ERROR_BADGE_MS); return; }
     const first = tracks.length;
-    audio.forEach((file) => tracks.push({ name: file.name.replace(/\.[^.]+$/, ''), src: URL.createObjectURL(file), local: true }));
+    audio.forEach((file) => {
+      const item = { name: file.name.replace(/\.[^.]+$/, ''), src: URL.createObjectURL(file), local: true };
+      tracks.push(item);
+      readTags(file).then((tags) => {                  // title, artist, album and cover from the MP3's ID3 tag
+        if (!tags) return;
+        if (tags.title) item.name = tags.title;
+        if (tags.artist) item.artist = tags.artist;
+        if (tags.album) item.album = tags.album;
+        if (tags.cover) item.cover = URL.createObjectURL(tags.cover);
+        renderList();
+        sync();
+      });
+    });
     renderList();
     playIndex(first);
   }
@@ -843,6 +1050,9 @@ export function mount() {
       previoustrack: actions.prev,
       nexttrack: actions.next,
       stop: actions.stop,
+      seekto: (d) => { if (player.seekable && Number.isFinite(d.seekTime)) { player.seekTime(d.seekTime); updateReadouts(); syncPosition(true); } },
+      seekbackward: (d) => { if (player.seekable) { player.seekTime(player.elapsed - (d.seekOffset || 10)); syncPosition(true); } },
+      seekforward: (d) => { if (player.seekable) { player.seekTime(player.elapsed + (d.seekOffset || 10)); syncPosition(true); } },
     };
     Object.entries(handlers).forEach(([name, fn]) => { try { session.setActionHandler(name, fn); } catch (e) { /* this browser doesn't support that action */ } });
   }
@@ -881,13 +1091,13 @@ export function mount() {
     renderList();
     sync();
   });
-  player.onEnded = () => playIndex(repeat ? index : nextIndex());   // a finished file repeats or moves on
+  player.onEnded = () => changeTrack(repeat ? index : nextIndex());   // a finished file repeats or moves on
   player.onError = () => fail('mp-err-play');
 
   player.setMaster(effective());
   bus.on('volume:changed', ({ effective: scale }) => player.setMaster(scale));   // the tray's volume drives the Web Audio master gain
-  bus.on('lang:changed', sync);
-  bus.on('window:closed', ({ id }) => { if (id === 'music') { actions.stop(); if (djOpen) setDjOpen(false); exitMini(); if (fsElement() === stage) actions.full(); } });
+  bus.on('lang:changed', () => { sync(); paintFx(); if (fxOpen) showFxPage(fxPage); });   // the panel's page name and readouts too
+  bus.on('window:closed', ({ id }) => { if (id === 'music') { setSleep(0); actions.stop(); if (djOpen) setDjOpen(false); exitMini(); if (fsElement() === stage) actions.full(); } });
   bus.on('power:down', () => actions.stop());                                      // Log Off / Turn Off silence the player
 
   readPalette();

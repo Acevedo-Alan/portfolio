@@ -31,6 +31,21 @@ export class FilePlayer {
     return duration && Number.isFinite(duration) ? this.#audio.currentTime / duration : 0;
   }
 
+  /** Length in seconds once known, else 0. */
+  get duration() {
+    const d = this.#audio ? this.#audio.duration : 0;
+    return d && Number.isFinite(d) ? d : 0;
+  }
+
+  /** The speed the element is actually playing at (the UI may ramp it, e.g. tape stop). */
+  get rate() { return this.#audio ? this.#audio.playbackRate : this.#rate; }
+
+  /** Jumps to `seconds` into the track. */
+  seekTime(seconds) {
+    if (!this.seekable) return;
+    this.#audio.currentTime = Math.min(Math.max(seconds, 0), this.#audio.duration);
+  }
+
   /** True once the file's length is known, i.e. jumping to a position makes sense. */
   get seekable() {
     return !!this.#audio && Number.isFinite(this.#audio.duration) && this.#audio.duration > 0;
@@ -44,7 +59,7 @@ export class FilePlayer {
   }
 
   #applyRate(audio) {
-    audio.playbackRate = this.#rate;
+    audio.playbackRate = Math.max(0.0625, this.#rate);     // the lowest speed browsers accept
     audio.preservesPitch = this.#keepPitch;
     audio.mozPreservesPitch = this.#keepPitch;
     audio.webkitPreservesPitch = this.#keepPitch;

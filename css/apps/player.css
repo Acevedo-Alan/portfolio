@@ -364,3 +364,25 @@
 
 /* ----- Dropping an audio file onto the window ----- */
 .mp.dropping .mp-screen { outline: 2px dashed #fff; outline-offset: -8px; }
+
+/* ---------- Cover, A-B band and the Modulación / Estéreo / Reproducción pages ---------- */
+/* The cover from an opened MP3's tag, framed like a CD booklet beside the title */
+.mp-info { align-items: center; }
+.mp-info-text { flex: 1; min-width: 0; }
+.mp-cover {
+  flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, .55); box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+}
+.mp-cover[hidden] { display: none; }
+.window.mini .mp-cover { width: 32px; height: 32px; }
+
+/* A-B repeat: the section shows as a light band over the groove */
+.mp-ab-band { display: none; position: absolute; top: -1px; bottom: -1px; left: var(--ab-a); width: max(2px, calc(var(--ab-b) - var(--ab-a))); z-index: 1; pointer-events: none;
+  background: rgba(255, 214, 92, .55); border-inline: 2px solid #FFB400; border-radius: 2px; }
+.mp-seek.has-ab .mp-ab-band { display: block; }
+
+/* Small bevelled buttons in a row (A / B / Quitar, the sleep-timer choices) */
+.mp-btns { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
+.mp-small { min-width: 26px; padding: 1px 6px; }
+.mp-small[aria-pressed="true"] { background: linear-gradient(#C3CCDC, #E3E8F1); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, .35); font-weight: 700; }
+.mp-row output { min-width: 4.5em; color: #fff; font-size: 11px; text-align: right; white-space: nowrap; }
