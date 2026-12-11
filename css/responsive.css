@@ -33,17 +33,29 @@
   .tp-pane { min-width: 0; padding: 0; gap: 0; overflow: visible; }
   .tp-card:not(:first-child), .tp-card:first-child .tp-head { display: none; }
   .tp-card:first-child .tp-body, .tp-card:first-child .tp-body[hidden] { display: block; padding: 0; background: none; border: 0; }
+  /* XP property-sheet tabs on a beige strip: square-topped, bevelled; the current one is white with
+     Luna's orange top edge and joins the view below (it covers the strip's bottom line) */
   .tp-card:first-child .tp-links {
-    flex-direction: row; gap: 6px; padding: 7px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    flex-direction: row; align-items: flex-end; gap: 1px; padding: 6px 6px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    background: var(--beige); box-shadow: inset 0 -1px 0 #919B9C;
   }
   .tp-card:first-child .tp-links::-webkit-scrollbar { display: none; }
   .tp-card:first-child .tp-link {
-    width: auto; min-height: 34px; padding: 0 12px 0 9px; white-space: nowrap; font-size: 12px; color: #fff;
-    background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .45); border-radius: 17px;
+    flex: none; width: auto; min-height: 32px; padding: 0 10px 0 7px; white-space: nowrap; font: 11px/1.2 Tahoma, "Segoe UI", sans-serif; color: #000;
+    background: linear-gradient(#fff, #F3F3EF 55%, #E2E1D9); border: 1px solid #919B9C; border-bottom: 0; border-radius: 3px 3px 0 0;
+    box-shadow: inset 1px 1px 0 #fff;
   }
-  .tp-card:first-child .tp-link span { overflow-wrap: normal; }
+  .tp-card:first-child .tp-link span { overflow-wrap: normal; color: inherit; }
   .tp-card:first-child .tp-link:hover span { color: inherit; text-decoration: none; }
-  .tp-card:first-child .tp-link[aria-current="page"] { color: #215DC6; background: #fff; border-color: #fff; }
+  .tp-card:first-child .tp-link:active { background: #E2E1D9; }
+  .tp-card:first-child .tp-link[aria-current="page"] {
+    position: relative; min-height: 35px; color: #000; background: #FCFCFE;
+    border-color: #E68B2C #919B9C; border-top-width: 1px; box-shadow: inset 0 2px 0 #FFC83C;
+    margin-bottom: -1px; padding-bottom: 1px;      /* over the strip's bottom line: the tab joins the view */
+  }
+  /* The address is typed into, so it keeps 16px while focused (less makes iOS zoom the page), and
+     shows at the Win32 size otherwise */
+  .xc-addr .xc-addr-box input[type="text"]:not(:focus):not([readonly]) { font-size: 12px; font-family: Tahoma, "Segoe UI", sans-serif; }
   /* Explorer header: finger-sized buttons */
   .xc-mb { padding: 6px 10px; }
   .xc-menu [role^="menuitem"] { min-height: 36px; }

@@ -5,7 +5,9 @@
  * so picking can tell a click from a turn of the camera.
  *
  * The distance fits the board to the canvas: a narrow window moves the camera back so the whole
- * board shows. The wheel scales that fitted distance. setTopView(true) eases to a view from
+ * board shows. In a portrait canvas (phone) the 3D camera stands about 9% further back than an
+ * edge-to-edge fit, so turning it a little cuts no corner or coordinate, and the wheel can't zoom
+ * in past that fit (in 2D the frame already takes ~88% of the width). The wheel scales that fitted distance. setTopView(true) eases to a view from
  * straight above (2D-like, nothing hides what stands behind it); there, dragging only turns
  * the board.
  */
@@ -21,6 +23,7 @@ const TOP_POLAR = 0.012;        // not 0: lookAt needs a direction that isn't pa
 const BOARD_HALF = 4.9;         // half the board with its frame, in world units
 const MIN_ZOOM = 0.65;
 const MAX_ZOOM = 1.4;
+const PORTRAIT_FILL = 0.9;      // 3D portrait: about 9% more distance than an edge-to-edge fit, so turning the camera a little cuts no corner
 const DRAG_PIXELS = 5;          // moving less than this is a click, not a drag
 
 export class CameraRig {
@@ -63,20 +66,30 @@ export class CameraRig {
     this.#aspect = aspect;
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
+    this.#zoom = clamp(this.#zoom, this.#minZoom(), MAX_ZOOM);       // a turn to portrait may forbid the current zoom
   }
 
-  /** Eases to the view from straight above (true) or back to the 3D perspective (false). */
-  setTopView(on) { this.#top = Boolean(on); }
+  /** In portrait the fitted distance is already the closest the whole board allows: no zooming in past it. */
+  #minZoom() { return this.#aspect < 1 ? 1 : MIN_ZOOM; }
+
+  /** Eases to the view from straight above (true) or back to the 3D perspective (false), centred on the board. */
+  setTopView(on) {
+    this.#top = Boolean(on);
+    this.focusOn(null);
+    this.#zoom = clamp(this.#zoom, this.#minZoom(), MAX_ZOOM);
+  }
   get topView() { return this.#top; }
 
   /** How far back the camera must be for the whole board to fit, at the current tilt and window shape. */
   #fitDistance() {
     const tanV = Math.tan(degToRad(this.camera.fov / 2));
     const tanH = tanV * this.#aspect;
+    // From above the frame already takes ~88% of the narrow side (BOARD_HALF includes the coordinates)
     if (this.#top) return BOARD_HALF / Math.min(tanV, tanH) + 1.2;          // + room for the height of the pieces
+    const half = this.#aspect < 1 ? BOARD_HALF / PORTRAIT_FILL : BOARD_HALF;
     // In perspective the near edge is closer to the camera than the center (by about BOARD_HALF * sin(tilt)),
     // so it is the widest thing on screen: keep it inside the horizontal field of view.
-    return Math.max(13, BOARD_HALF * Math.sin(HOME_POLAR) + BOARD_HALF / tanH);
+    return Math.max(13, BOARD_HALF * Math.sin(HOME_POLAR) + half / tanH);
   }
 
   /** Keeps the angles within one turn, so going back to a side never spins several times. */
@@ -133,7 +146,7 @@ export class CameraRig {
 
   #wheel(e) {
     e.preventDefault();
-    this.#zoom = clamp(this.#zoom * (1 + Math.sign(e.deltaY) * 0.08), MIN_ZOOM, MAX_ZOOM);
+    this.#zoom = clamp(this.#zoom * (1 + Math.sign(e.deltaY) * 0.08), this.#minZoom(), MAX_ZOOM);
   }
 
   /** @param {number} k how much of the remaining distance to cover this frame (0..1) */

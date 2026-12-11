@@ -12,6 +12,9 @@
 .chess-toolbar { flex: none; font: 11px/1.3 Tahoma, "Segoe UI", sans-serif; }
 .chess-toolbar .xc-tb { padding: 1px 6px 1px 3px; min-height: 24px; }
 .chess-toolbar .xc-tb img { width: 16px; height: 16px; }
+/* Three buttons and room to spare: the captions stay on a phone too (no hover there to show a tooltip),
+   where the Explorer's narrow-screen rule would hide them */
+.chess-toolbar .xc-tb span { display: inline; }
 .chess-toolbar .xc-sep { height: 18px; }
 /* the camera button stays pressed in the top view, like a Win32 toggle */
 .chess-toolbar .xc-tb[aria-pressed="true"] { border-color: #ACA899 #fff #fff #ACA899; background: #E3E1D6; box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .08); }

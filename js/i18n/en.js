@@ -384,7 +384,7 @@ export default {
   "chess-new": "New game",
   "chess-undo": "Undo",
   "chess-your-turn": "Your turn",
-  "chess-thinking": "Stockfish is thinking…",
+  "chess-thinking": "Alan is thinking…",
   "chess-white-turn": "White to move",
   "chess-black-turn": "Black to move",
   "chess-check": "Check!",

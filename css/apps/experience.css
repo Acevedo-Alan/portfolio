@@ -55,5 +55,7 @@
 
 @media (max-width: 560px) {
   .xp-table th:nth-child(2), .xp-table td:nth-child(2) { display: none; }
-  .xp-table th:nth-child(1) { width: 55%; }
+  /* Rol, Período and Estado: Período gets the room for "Oct 2026 – actualidad" */
+  .xp-table th:nth-child(1) { width: 40%; }
+  .xp-table th:nth-child(3) { width: 36%; }
 }

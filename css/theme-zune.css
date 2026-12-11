@@ -170,3 +170,10 @@ html[data-theme="zune"] .wc-line { color: #C8C8CE; }
 html[data-theme="zune"] .wc-fact { background: #232326; border-color: #3A3A40; }
 html[data-theme="zune"] .wc-start { border-top-color: #3A3A40; }
 html[data-theme="zune"] .wc-start-h, html[data-theme="zune"] .wc-link, html[data-theme="zune"] .wc-tile b, html[data-theme="zune"] .wc-featured legend { color: #FF9A57; }
+
+/* Phone: the section tabs (css/responsive.css) on the dark strip, Zune orange on the current one */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  html[data-theme="zune"] .tp-card:first-child .tp-links { background: #232326; box-shadow: inset 0 -1px 0 #4A4A50; }
+  html[data-theme="zune"] .tp-card:first-child .tp-link { color: #D6D6DA; background: linear-gradient(#3A3A40, #2C2C31); border-color: #4A4A50; box-shadow: inset 1px 1px 0 #55555C; }
+  html[data-theme="zune"] .tp-card:first-child .tp-link[aria-current="page"] { color: #fff; background: #1F1F22; border-color: #F26B21 #4A4A50; box-shadow: inset 0 2px 0 #F26B21; }
+}
